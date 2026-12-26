@@ -1,6 +1,7 @@
 "use client";
 
 import Section from "~/components/Section";
+import PressAndGigs from "~/components/PressAndGigs";
 import Shows from "~/components/Shows";
 import { ConditionalBandsintownWidget } from "~/components/cookie/ConditionalBandsintownWidget";
 
@@ -25,6 +26,8 @@ export default function ShowsSection() {
           </p>
           <ConditionalBandsintownWidget artistId="id_15623695" />
         </div>
+
+        <PressAndGigs />
 
         {/* Past Shows */}
         <Shows />

@@ -20,11 +20,7 @@ export default async function MusicPage() {
 
         <article>
           <h2 className="text-xl font-bold text-amber-400">Bandcamp</h2>
-          <p>
-            The Custard Screams music is available right now to listen and
-            download on Bandcamp for free or pay what you want to own high quality
-            lossless WAV files.
-          </p>
+          <p>Listen free. Download on Bandcamp.</p>
           <div className="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap">
             <section className="rounded-xl">
               <iframe
