@@ -228,12 +228,9 @@ describe("Centered Page Layout - Preservation Testing", () => {
       const allLinks = container.querySelectorAll('a[href="/"]');
       
       // Find the link that contains "Back to Home" text
-      let backLink = null;
-      allLinks.forEach((link) => {
-        if (link.textContent?.includes("Back to Home")) {
-          backLink = link;
-        }
-      });
+      const backLink = Array.from(allLinks).find((link) =>
+        link.textContent?.includes("Back to Home"),
+      );
       
       expect(backLink).toBeInTheDocument();
       expect(backLink?.textContent).toContain("Back to Home");
