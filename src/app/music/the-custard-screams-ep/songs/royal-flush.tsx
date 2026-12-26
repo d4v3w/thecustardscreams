@@ -12,12 +12,13 @@ export function Song({ songNavigation }: { songNavigation?: React.ReactNode }) {
 
       <blockquote className="my-4 border-l-4 border-amber-400 pl-4 italic">
         <p>
-          "Royal Flush" is a song that delves into themes of chance, risk, and
-          the allure of high stakes. The lyrics metaphorically compare life and
-          relationships to a game of poker, where one must decide when to hold
-          on and when to fold. The song captures the tension and excitement of
-          taking risks, while also reflecting on the consequences that come with
-          those choices.
+          "Royal Flush" is a protest song about the monarchy. It turns on bowing
+          and pledging loyalty to a king and queen, and argues that public money
+          ends up with the royals: the NHS funds them, they pay not a lick of
+          tax, and soldiers pay rent to their landlord, the commander in chief.
+          It points to empty prisons and "37 mill for all those empty places",
+          and ends by saying it's time to say enough and stop the profiting from
+          what is ours.
         </p>
       </blockquote>
 

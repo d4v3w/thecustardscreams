@@ -1,3 +1,4 @@
+import PressAndGigs from "~/components/PressAndGigs";
 import Shows from "~/components/Shows";
 import { getCanonicalUrl } from "~/lib/metadata";
 
@@ -115,6 +116,7 @@ export default async function LiveShowsPage() {
           data-bit-logo-color="rgba(248,231,28,1)"
         ></a>
       </article>
+      <PressAndGigs />
       <Shows />
       </div>
     </article>
