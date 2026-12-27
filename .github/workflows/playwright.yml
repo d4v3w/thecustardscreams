@@ -5,6 +5,7 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
+    types: [opened, synchronize, reopened, ready_for_review, labeled] # labels: the merge job waits for qa-passed
 
 jobs:
   test:
@@ -37,3 +38,102 @@ jobs:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
+
+  # Called from here, not triggered on its own, so that the merge job can wait for it.
+  dependency-review:
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
+    uses: ./.github/workflows/dependency-review.yml
+    permissions:
+      contents: read
+      pull-requests: write
+
+  # Squash-merges a pull request into main when every job above passed and `qa-passed` was added to this head. Add the
+  # label once the pull request is ready; a new commit removes it. Left for a person: drafts, forks, Dependabot, the
+  # label `hold`, conflicts, a branch behind its base, and protected paths (which also get a comment).
+  # A new job that checks pull requests must be added to `needs` and `if`.
+  # This job holds a write token: it must never check out or run anything from the pull request.
+  merge:
+    needs: [test, dependency-review]
+    if: ${{ needs.test.result == 'success' && needs.dependency-review.result == 'success' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: merge a pull request that QA passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }} # the commit the checks ran on
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          set -euo pipefail
+          set -f # the protected patterns are matched, never expanded into file names
+          leave() { echo "::notice title=not merged::$1"; echo "not merged: $1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+
+          [ "$HEAD_REPO" = "$REPO" ] || leave "the head is in another repository: forks are never merged"
+          if [ "$ACTION" = synchronize ]; then # QA passed the old head, not this one
+            names=$(gh api "repos/$REPO/issues/$PR/labels?per_page=100" --paginate --jq '.[].name')
+            while IFS= read -r n; do
+              [ "${n,,}" = qa-passed ] || continue
+              gh api -X DELETE "repos/$REPO/issues/$PR/labels/$n" --silent || echo "::warning::could not remove the label $n"
+            done <<< "$names"
+            leave "new commit: QA must pass this head"
+          fi
+          [ "$ACTION" = labeled ] && [ "${LABEL,,}" = qa-passed ] || leave "waiting for the label qa-passed to be added"
+
+          # Read live, not from the event. GitHub works out `mergeable` lazily, so null means ask again.
+          for try in 1 2 3 4 5 6 7 8 9 10; do
+            pr=$(gh api "repos/$REPO/pulls/$PR" --jq '[.state, .draft, .mergeable, .mergeable_state, .head.sha, .changed_files,
+              any(.labels[]?; .name | ascii_downcase == "hold"), any(.labels[]?; .name | ascii_downcase == "qa-passed"),
+              (.user.login // "" | ascii_downcase)] | map(tostring) | join(" ")')
+            read -r state draft mergeable mstate head nfiles held passed author <<< "$pr"
+            if [ "$mergeable" != null ] || [ "$try" = 10 ]; then break; fi
+            sleep 3
+          done
+          [ "$state" = open ] || leave "the pull request is $state"
+          [ -n "$author" ] || leave "the author could not be read"
+          [ "$author" != 'dependabot[bot]' ] || leave "Dependabot pull requests are never merged"
+          [ "$draft" = false ] || leave "the pull request is a draft"
+          [ "$head" = "$SHA" ] || leave "the head moved to $head; the checks ran on $SHA"
+          [ "$mergeable" = true ] && [ "$mstate" != dirty ] || leave "conflicts, or mergeability not known"
+          [ "$mstate" != behind ] || leave "the branch is behind its base: update it"
+          [ "$held" = false ] || leave "labelled hold"
+          [ "$passed" = true ] || leave "the label qa-passed is no longer there"
+
+          # The workflows, and what the checks run through: a pull request must not weaken what passes it.
+          protected=('LICENSE*' '.github/**'
+            'package.json' '*/package.json' 'pnpm-lock.yaml' 'pnpm-workspace.yaml' '.npmrc' '*/.npmrc' '.nvmrc' '.pnpmfile.*'
+            'playwright.config.*' '*/playwright.config.*' 'e2e/global-setup.ts'
+            'jest.config.*' '*/jest.config.*' 'jest.setup.*' 'babel.config.*' '.babelrc*'
+            'eslint.config.*' '*/eslint.config.*' 'tsconfig*.json' '*/tsconfig*.json')
+          hits='' files=''
+          if ! [[ "$nfiles" =~ ^[0-9]+$ ]] || [ "$nfiles" -gt 300 ]; then
+            hits="- $nfiles changed files: too many to check"
+          else
+            files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+            [ "$nfiles" = 0 ] || [ -n "$files" ] || hits="- the changed files could not be listed"
+          fi
+          while IFS= read -r f; do
+            for p in "${protected[@]}"; do
+              # shellcheck disable=SC2053 # $p is a glob
+              if [[ "$f" == $p ]]; then hits+=$'\n'"- \`$f\`"; break; fi
+            done
+          done <<< "$files"
+          if [ -n "$hits" ]; then
+            marker="<!-- protected $(printf '%s' "$hits" | sha256sum | cut -c1-16) -->"
+            said=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate --jq '.[].body')
+            grep -qF -- "$marker" <<< "$said" \
+              || gh api -X POST "repos/$REPO/issues/$PR/comments" --silent \
+                -f body="$marker"$'\n'"Not merged automatically: protected paths, so the owner decides."$'\n\n'"$hits" \
+              || echo "::warning::could not comment"
+            leave "protected paths: the owner decides"
+          fi
+
+          # `sha` pins the merge to the tested commit: GitHub refuses it if the head has moved since.
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" --jq .message
+          echo "merged #$PR at $SHA" >> "$GITHUB_STEP_SUMMARY"
