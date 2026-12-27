@@ -41,6 +41,8 @@ pnpm playwright:install
 
 ### Running Tests
 
+The tests build the site and run it with `pnpm start`. Outside CI, a server already on port 3000 is reused.
+
 ```bash
 # Run all E2E tests (headless mode)
 pnpm test:e2e

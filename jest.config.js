@@ -16,7 +16,9 @@ const config = {
         '^~/(.*)$': '<rootDir>/src/$1',
     },
     // Exclude Playwright e2e tests from Jest
-    testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+    testPathIgnorePatterns: ['/node_modules/', '/e2e/', '<rootDir>/.claude/'],
+    // Keep copies of the repository under .claude/ out of the module map too
+    modulePathIgnorePatterns: ['<rootDir>/.claude/'],
 }
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async

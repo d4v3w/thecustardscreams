@@ -5,7 +5,7 @@
 - **Next.js 16** (App Router) - React framework with server-side rendering
 - **React 19** - UI library
 - **TypeScript 5.9** - Type-safe JavaScript with strict mode enabled
-- **Node.js** - Runtime environment
+- **Node.js 26** (LTS) - Runtime environment, declared in `.nvmrc` and `engines`
 
 ## Styling
 
@@ -35,13 +35,13 @@
 
 ## Code Quality
 
-- **ESLint 10** - Linting with Next.js, TypeScript, and React rules
+- **ESLint 9** - Linting with Next.js, TypeScript, and React rules
 - **Prettier 3** - Code formatting with Tailwind plugin
 - **TypeScript strict mode** - Enhanced type safety with `noUncheckedIndexedAccess`
 
 ## Build Tools
 
-- **pnpm** - Package manager (v10.28.2)
+- **pnpm** - Package manager (version set by `packageManager` in `package.json`)
 - **Turbopack** - Fast bundler for development (via `--turbo` flag)
 - **next-sitemap** - Automatic sitemap generation
 

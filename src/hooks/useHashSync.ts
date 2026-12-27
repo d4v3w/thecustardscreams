@@ -78,14 +78,14 @@ export function useHashSync(options: UseHashSyncOptions): UseHashSyncReturn {
    * Manages keyboard focus for accessibility
    * Security: No XSS risk - only manipulates scroll position and focus
    */
-  const scrollToSection = useCallback((sectionId: SectionId, retries = 0) => {
+  const scrollToSection = useCallback(function scrollWithRetry(sectionId: SectionId, retries = 0) {
     const sectionRefs = getSectionRefs();
     const ref = sectionRefs.get(sectionId);
     
     if (!ref?.current) {
       // Section not yet mounted, retry up to 3 times
       if (retries < 3) {
-        setTimeout(() => scrollToSection(sectionId, retries + 1), 100);
+        setTimeout(() => scrollWithRetry(sectionId, retries + 1), 100);
       } else {
         console.error(`Section "${sectionId}" not found after ${retries} retries`);
       }
