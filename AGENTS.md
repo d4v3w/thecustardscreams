@@ -1,0 +1,50 @@
+# Agent rules
+
+Website for the band The Custard Screams: Next.js (App Router), React, TypeScript, Tailwind, managed with pnpm.
+Scripts are in `package.json`; only the traps are written here.
+
+## Checking a change
+
+- `pnpm check` is lint and types. `pnpm test` is Jest. `pnpm test:e2e` is Playwright.
+- Run lint, types and Jest yourself; do not count on a workflow to run them.
+- Playwright starts `pnpm dev` on port 3000. Outside CI it reuses whatever already answers there, so check that the
+  port is not serving another checkout.
+- ESLint ignores `e2e/`; the type check includes it.
+- `pnpm build` then runs `next-sitemap`, which writes into `public/`.
+
+## Content lives in more than one place
+
+- The home page is one scrolling page built from `src/app/_components/`. `/music`, `/live-shows` and `/about` are
+  separate routes with their own copy of much of the same content. Change both, or say why not.
+- Upcoming gig links and press reviews are data in `src/lib/press.ts`. Only add pages confirmed to be genuine and
+  about this band.
+- Song pages are listed by hand: `validSongs` and the song links in
+  `src/app/music/the-custard-screams-ep/[slug]/page.tsx`, with one file per song in `songs/`.
+
+## Navigation
+
+- The URL hash is the source of truth for the current section on the home page. `src/contexts/README.md` describes it.
+- Section ids are typed and listed in `src/lib/types.ts` (`SectionId`, `SECTIONS`). `src/components/Section.tsx` keeps
+  a second ordering, `SECTION_ORDER`, which does not agree with it (it has no `home` key). Check both.
+
+## Cookie consent
+
+- Third-party scripts that set cookies wait for consent: analytics for Google Analytics, marketing for Bandsintown.
+  The loaders are in `src/components/cookie/`. `/live-shows` is an existing exception that loads the Bandsintown
+  script directly; do not copy it.
+- The stored consent shape is versioned (`CONSENT_VERSION` in `src/lib/types.ts`). `e2e/global-setup.ts` writes it by
+  hand, so change them together.
+
+## Environment
+
+- `src/env.js` validates variables at build time. `NEXT_PUBLIC_GA_MEASUREMENT_ID` is read directly in
+  `src/app/LayoutCookieComponents.tsx` and is in neither `src/env.js` nor `.env.example`.
+
+## This repository is public
+
+Commit no secrets, private paths, email addresses or personal facts.
+
+## Reuse and AI use
+
+`LICENSE` (MIT) governs every use of this repository, AI training and code generation included: keep its copyright and
+permission notice in copies and substantial portions. This file grants nothing.
