@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "check": "pnpm run check",
+  "fullCheck": "pnpm test:all",
+  "heavy": true,
+  "ci": {
+    "checks": [
+      "test"
+    ]
+  },
+  "board": {
+    "owner": "d4v3w",
+    "project": 10
+  },
+  "merge": {
+    "by": "operator",
+    "publishes": "https://thecustardscreams.vercel.app"
+  },
+  "protected": [
+    ".github/**",
+    "aian.json",
+    "LICENSE",
+    "eslint.config.js",
+    "tsconfig.json",
+    "jest.config.js",
+    "playwright.config.ts"
+  ],
+  "knowledge": "d4v3w/aian-knowledge"
+}
