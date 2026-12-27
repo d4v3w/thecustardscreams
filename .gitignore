@@ -9,6 +9,11 @@
 /coverage
 /test-results
 /playwright-report
+# written by e2e/global-setup.ts on every run
+/e2e/.auth/
+
+# local git worktrees
+/.claude/worktrees/
 
 # database
 /prisma/db.sqlite

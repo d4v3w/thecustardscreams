@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useHashSync } from "~/hooks/useHashSync";
 import { useScrollObserver } from "~/hooks/useScrollObserver";
 import type { SectionId } from "~/lib/types";
@@ -48,6 +48,8 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const [previousSection, setPreviousSection] = useState<SectionId | null>(null);
   const sectionsMapRef = useRef<Map<SectionId, SectionRegistration>>(new Map());
   const [sections, setSections] = useState<SectionId[]>([]);
+  // Refs map for the scroll observer, replaced whenever sections are added or removed
+  const [sectionRefsMap, setSectionRefsMap] = useState<Map<SectionId, React.RefObject<HTMLElement | null>>>(() => new Map());
   
   // Programmatic scroll flag management (prevents infinite loops)
   const programmaticScrollRef = useRef(false);
@@ -106,11 +108,6 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     return refsMap;
   }, []);
 
-  // Create stable refs map for scroll observer
-  // We need to recreate when sections array changes (sections added/removed)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const sectionRefsMap = useMemo(() => getSectionRefs(), [sections]);
-
   // Use hash sync hook to manage current section (hash is single source of truth)
   const { currentSection, updateHash } = useHashSync({
     sections,
@@ -154,28 +151,27 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     };
   }, []);
 
-  // Register a section with its ref and order
-  const registerSection = useCallback((id: SectionId, ref: React.RefObject<HTMLElement | null>, order: number) => {
-    sectionsMapRef.current.set(id, { id, ref, order });
-    
-    // Update sections array sorted by order
+  // Publish the registered sections, sorted by order, along with their refs
+  const publishSections = useCallback(() => {
     const sortedSections = Array.from(sectionsMapRef.current.values())
       .sort((a, b) => a.order - b.order)
       .map(s => s.id);
-    
+
     setSections(sortedSections);
-  }, []);
+    setSectionRefsMap(getSectionRefs());
+  }, [getSectionRefs]);
+
+  // Register a section with its ref and order
+  const registerSection = useCallback((id: SectionId, ref: React.RefObject<HTMLElement | null>, order: number) => {
+    sectionsMapRef.current.set(id, { id, ref, order });
+    publishSections();
+  }, [publishSections]);
 
   // Unregister a section
   const unregisterSection = useCallback((id: SectionId) => {
     sectionsMapRef.current.delete(id);
-    
-    const sortedSections = Array.from(sectionsMapRef.current.values())
-      .sort((a, b) => a.order - b.order)
-      .map(s => s.id);
-    
-    setSections(sortedSections);
-  }, []);
+    publishSections();
+  }, [publishSections]);
 
   // Calculate next section based on current
   const nextSection = currentSection 

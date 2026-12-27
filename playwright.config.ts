@@ -70,9 +70,12 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /*
+   * Test the production build, which is what ships. The dev server compiles and
+   * hot reloads while a page is loading, which made `networkidle` waits time out.
+   */
   webServer: {
-    command: 'pnpm dev',
+    command: 'pnpm build && pnpm start',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

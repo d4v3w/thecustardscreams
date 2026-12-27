@@ -6,3 +6,15 @@ packageExtensions:
   antd:
     peerDependencies:
       '@types/react': '*'
+
+# Security overrides for transitive dev dependencies (Jest and jsdom tooling).
+# Each one forces a newer major than its parent asks for. Remove one when
+# `pnpm why <name>` shows that no parent needs it: delete the line, run
+# `pnpm install`, then `pnpm audit` must still report nothing for it.
+overrides:
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4: via glob 10 and 13
+  'minimatch@>=7.0.0 <11.0.8': ^11.0.8
+  # GHSA-qxr8-q827-836c: via Jest and test-exclude
+  'glob@>=9.0.0 <14.0.6': ^14.0.6
+  # via jsdom 26 (jest-environment-jsdom)
+  'parse5@>=7.0.0 <8.1.1': ^8.1.1

@@ -5,12 +5,14 @@ Scripts are in `package.json`; only the traps are written here.
 
 ## Checking a change
 
+- Needs Node 26 (`.nvmrc` and `engines`) and the pnpm version in `packageManager` in `package.json`.
 - `pnpm check` is lint and types. `pnpm test` is Jest. `pnpm test:e2e` is Playwright.
-- Run lint, types and Jest yourself; do not count on a workflow to run them.
-- Playwright's web server is `webServer` in `playwright.config.ts`, on port 3000. Outside CI it reuses whatever already
-  answers there, so check that the port is not serving another checkout.
+- GitHub Actions is off for this repository, so no workflow checks a change. Run lint, types, Jest and the build yourself.
+- Playwright's web server (`webServer` in `playwright.config.ts`) builds the site and serves it with `pnpm start` on
+  port 3000. Unless `CI` is set, it reuses whatever already answers there, so check that the port is not serving an
+  old build or another checkout.
 - ESLint ignores `e2e/`; the type check includes it.
-- `pnpm build` then runs `next-sitemap`, which writes into `public/`.
+- `pnpm build` then runs `next-sitemap` (the `postbuild` script), which writes into `public/`.
 
 ## Content lives in more than one place
 
