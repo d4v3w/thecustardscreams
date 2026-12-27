@@ -47,9 +47,32 @@ jobs:
       contents: read
       pull-requests: write
 
-  # Squash-merges a pull request into main when every job above passed and `qa-passed` was added to this head. Add the
-  # label once the pull request is ready; a new commit removes it. Left for a person: drafts, forks, Dependabot, the
-  # label `hold`, conflicts, a branch behind its base, and protected paths (which also get a comment).
+  # QA passed the old head, not the new one. Its own job, waiting for nothing, so that the label goes at once: also from
+  # a draft or a red head, and never from under a pass of the new head that was added while the checks ran.
+  # A fork's token cannot write, and a fork is never merged.
+  unlabel:
+    if: ${{ github.event.action == 'synchronize' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: remove qa-passed after a new commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          names=$(gh api "repos/$REPO/issues/$PR/labels?per_page=100" --paginate --jq '.[].name')
+          while IFS= read -r n; do
+            [ "${n,,}" = qa-passed ] || continue
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/$n" --silent || echo "::warning::could not remove the label $n"
+          done <<< "$names"
+
+  # Squash-merges a pull request into main when every check job above passed and `qa-passed` was added to this head. Add
+  # the label once the pull request is ready. Left for a person: drafts, forks, Dependabot, the label `hold`, conflicts,
+  # a base other than main, a branch behind main, and protected paths (which also get a comment).
   # A new job that checks pull requests must be added to `needs` and `if`.
   # This job holds a write token: it must never check out or run anything from the pull request.
   merge:
@@ -60,6 +83,11 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    # One at a time, so that two passed pull requests cannot both read "not behind" before either merges. GitHub keeps
+    # one run waiting and cancels any more: that pull request stays open, and its label has to be added again.
+    concurrency:
+      group: merge-into-main
+      cancel-in-progress: false
     steps:
       - name: merge a pull request that QA passed
         env:
@@ -76,14 +104,6 @@ jobs:
           leave() { echo "::notice title=not merged::$1"; echo "not merged: $1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
 
           [ "$HEAD_REPO" = "$REPO" ] || leave "the head is in another repository: forks are never merged"
-          if [ "$ACTION" = synchronize ]; then # QA passed the old head, not this one
-            names=$(gh api "repos/$REPO/issues/$PR/labels?per_page=100" --paginate --jq '.[].name')
-            while IFS= read -r n; do
-              [ "${n,,}" = qa-passed ] || continue
-              gh api -X DELETE "repos/$REPO/issues/$PR/labels/$n" --silent || echo "::warning::could not remove the label $n"
-            done <<< "$names"
-            leave "new commit: QA must pass this head"
-          fi
           [ "$ACTION" = labeled ] && [ "${LABEL,,}" = qa-passed ] || leave "waiting for the label qa-passed to be added"
 
           # Read live, not from the event. GitHub works out `mergeable` lazily, so null means ask again.
@@ -101,7 +121,6 @@ jobs:
           [ "$draft" = false ] || leave "the pull request is a draft"
           [ "$head" = "$SHA" ] || leave "the head moved to $head; the checks ran on $SHA"
           [ "$mergeable" = true ] && [ "$mstate" != dirty ] || leave "conflicts, or mergeability not known"
-          [ "$mstate" != behind ] || leave "the branch is behind its base: update it"
           [ "$held" = false ] || leave "labelled hold"
           [ "$passed" = true ] || leave "the label qa-passed is no longer there"
 
@@ -110,7 +129,10 @@ jobs:
             'package.json' '*/package.json' 'pnpm-lock.yaml' 'pnpm-workspace.yaml' '.npmrc' '*/.npmrc' '.nvmrc' '.pnpmfile.*'
             'playwright.config.*' '*/playwright.config.*' 'e2e/global-setup.ts'
             'jest.config.*' '*/jest.config.*' 'jest.setup.*' 'babel.config.*' '.babelrc*'
-            'eslint.config.*' '*/eslint.config.*' 'tsconfig*.json' '*/tsconfig*.json')
+            'eslint.config.*' '*/eslint.config.*' 'tsconfig*.json' '*/tsconfig*.json'
+            # What shapes the production build, which the checks never run.
+            'vercel.json' '*/vercel.json' 'next.config.*' '*/next.config.*' 'postcss.config.*' '*/postcss.config.*'
+            '.env*' '*/.env*')
           hits='' files=''
           if ! [[ "$nfiles" =~ ^[0-9]+$ ]] || [ "$nfiles" -gt 300 ]; then
             hits="- $nfiles changed files: too many to check"
@@ -133,6 +155,13 @@ jobs:
               || echo "::warning::could not comment"
             leave "protected paths: the owner decides"
           fi
+
+          # Read last, right before merging. No branch rule here requires an up-to-date branch, so GitHub never reports
+          # `behind`: count the commits. A failed read stops the job.
+          base=$(gh api "repos/$REPO/pulls/$PR" --jq .base.ref)
+          [ "$base" = main ] || leave "the base is $base, not main"
+          behind=$(gh api "repos/$REPO/compare/main...$SHA?per_page=1" --jq .behind_by)
+          [ "$behind" = 0 ] || leave "the branch is behind main (by ${behind:-an unknown number of} commits): update it"
 
           # `sha` pins the merge to the tested commit: GitHub refuses it if the head has moved since.
           gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" --jq .message
