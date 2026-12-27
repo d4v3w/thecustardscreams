@@ -69,6 +69,8 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'e2e/**',
+    // Git worktrees and other local tool state are not project source
+    '.claude/**',
   ]),
 ]);
 

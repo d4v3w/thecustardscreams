@@ -5,6 +5,10 @@
 import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
-const config = {};
+const config = {
+  // Stop `next dev` writing AGENTS.md / CLAUDE.md into the repository
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+};
 
 export default config;
