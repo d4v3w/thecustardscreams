@@ -7,8 +7,8 @@ Scripts are in `package.json`; only the traps are written here.
 
 - `pnpm check` is lint and types. `pnpm test` is Jest. `pnpm test:e2e` is Playwright.
 - Run lint, types and Jest yourself; do not count on a workflow to run them.
-- Playwright starts `pnpm dev` on port 3000. Outside CI it reuses whatever already answers there, so check that the
-  port is not serving another checkout.
+- Playwright's web server is `webServer` in `playwright.config.ts`, on port 3000. Outside CI it reuses whatever already
+  answers there, so check that the port is not serving another checkout.
 - ESLint ignores `e2e/`; the type check includes it.
 - `pnpm build` then runs `next-sitemap`, which writes into `public/`.
 
@@ -18,8 +18,8 @@ Scripts are in `package.json`; only the traps are written here.
   separate routes with their own copy of much of the same content. Change both, or say why not.
 - Upcoming gig links and press reviews are data in `src/lib/press.ts`. Only add pages confirmed to be genuine and
   about this band.
-- Song pages are listed by hand: `validSongs` and the song links in
-  `src/app/music/the-custard-screams-ep/[slug]/page.tsx`, with one file per song in `songs/`.
+- Song pages are listed by hand, under `src/app/music/the-custard-screams-ep/`: `validSongs` and the song links in
+  `[slug]/page.tsx`, the same links again in `page.tsx` (the EP page), and one file per song in `songs/`.
 
 ## Navigation
 
