@@ -10,7 +10,7 @@
     "build": "next build",
     "build:prod": "pnpm lint && pnpm typecheck && pnpm test:all && next build",
     "postbuild": "next-sitemap",
-    "check": "eslint . && tsc --noEmit",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "dev": "next dev --turbo",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "format:write": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",

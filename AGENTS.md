@@ -6,8 +6,9 @@ Scripts are in `package.json`; only the traps are written here.
 ## Checking a change
 
 - Needs Node 26 (`.nvmrc` and `engines`) and the pnpm version in `packageManager` in `package.json`.
-- `pnpm check` is lint and types. `pnpm test` is Jest. `pnpm test:e2e` is Playwright.
-- GitHub Actions is off for this repository, so no workflow checks a change. Run lint, types, Jest and the build yourself.
+- `pnpm check` runs lint, types, the Jest unit tests and the build. Run it on every change.
+- Browser tests (Playwright) are not part of `pnpm check`; run them by hand: `pnpm playwright:install` once, then
+  `pnpm test:e2e`. More in `e2e/README.md`.
 - Playwright's web server (`webServer` in `playwright.config.ts`) builds the site and serves it with `pnpm start` on
   port 3000. Unless `CI` is set, it reuses whatever already answers there, so check that the port is not serving an
   old build or another checkout.
