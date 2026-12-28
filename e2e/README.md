@@ -10,7 +10,6 @@ This directory contains end-to-end (E2E) tests for The Custard Screams website u
 - **Visual regression**: Capture and compare screenshots to detect UI changes
 - **Real browser testing**: Tests run in actual browsers, not simulated environments
 - **Debugging tools**: Built-in UI mode, trace viewer, and video recording
-- **CI/CD ready**: Designed for automated testing in continuous integration
 
 ## Relationship with Jest
 
@@ -41,7 +40,8 @@ pnpm playwright:install
 
 ### Running Tests
 
-The tests build the site and run it with `pnpm start`. Outside CI, a server already on port 3000 is reused.
+The browser tests are not part of `pnpm check`: run them by hand. They build the site and run it with `pnpm start`.
+Unless the `CI` environment variable is set, a server already on port 3000 is reused.
 
 ```bash
 # Run all E2E tests (headless mode)
@@ -189,25 +189,6 @@ Interactive debugging with time-travel:
 pnpm test:e2e:ui
 ```
 
-## CI Integration
-
-Tests run automatically in GitHub Actions on every push and pull request.
-
-### CI Configuration
-
-- Runs in headless mode
-- Uses single worker to avoid resource contention
-- Retries flaky tests up to 2 times
-- Uploads test artifacts (screenshots, videos, reports) on failure
-- Artifacts retained for 30 days
-
-### Viewing CI Results
-
-1. Go to GitHub Actions tab
-2. Click on the workflow run
-3. Download artifacts if tests failed
-4. Review screenshots and videos to debug issues
-
 ## AI Agent Integration
 
 Playwright tests can be run programmatically by AI agents to verify UI changes.
@@ -324,7 +305,7 @@ Reuse common operations through test helpers to keep tests DRY.
 
 ## Troubleshooting
 
-### Tests Fail Locally But Pass in CI
+### Tests Fail Unexpectedly
 
 - Check if you have the latest browsers installed: `pnpm playwright:install`
 - Ensure your dev server is running on port 3000

@@ -11,10 +11,14 @@ Needs Node 26 (see `.nvmrc`) and the pnpm version named in `package.json`.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm check        # lint and types
-pnpm test         # unit tests
-pnpm build
-pnpm test:e2e     # browser tests (first run: pnpm playwright:install)
+pnpm check        # lint, types, unit tests and the build
+```
+
+Browser tests are not part of `pnpm check`. Run them by hand (see `e2e/README.md`):
+
+```bash
+pnpm playwright:install   # first run only
+pnpm test:e2e
 ```
 
 Copyright 2025.
