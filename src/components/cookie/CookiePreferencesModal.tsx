@@ -7,8 +7,9 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useCookieConsent } from "~/hooks/useCookieConsent";
+import { useModal } from "~/hooks/useModal";
 import { COOKIE_CATEGORIES } from "~/lib/types";
 
 /**
@@ -16,7 +17,8 @@ import { COOKIE_CATEGORIES } from "~/lib/types";
  */
 export function CookiePreferencesModal() {
   const { preferences, updatePreferences, closeModal } = useCookieConsent();
-  const modalRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDialogElement>(null);
+  useModal(ref);
   
   // Local state for toggle changes - initialize from preferences
   // Component remounts when preferences change (via key prop), so no sync needed
@@ -28,70 +30,19 @@ export function CookiePreferencesModal() {
     updatePreferences({ analytics, marketing });
   };
 
-  // Handle escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeModal();
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [closeModal]);
-
-  // Trap focus within modal
-  useEffect(() => {
-    const modal = modalRef.current;
-    if (!modal) return;
-
-    const focusableElements = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    const handleTabKey = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-
-      if (e.shiftKey) {
-        if (document.activeElement === firstElement) {
-          lastElement?.focus();
-          e.preventDefault();
-        }
-      } else {
-        if (document.activeElement === lastElement) {
-          firstElement?.focus();
-          e.preventDefault();
-        }
-      }
-    };
-
-    document.addEventListener("keydown", handleTabKey);
-    firstElement?.focus();
-
-    return () => {
-      document.removeEventListener("keydown", handleTabKey);
-    };
-  }, []);
-
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"
-        onClick={closeModal}
-        aria-hidden="true"
-      />
-
-      {/* Modal */}
-      <div
-        ref={modalRef}
-        className="fixed left-1/2 top-1/2 z-50 w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-black/95 p-6 shadow-xl backdrop-blur-sm"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="preferences-modal-title"
-      >
+    <dialog
+      ref={ref}
+      className="cookie-dialog cookie-preferences p-6"
+      aria-labelledby="preferences-modal-title"
+      closedby="any"
+      onCancel={(event) => {
+        // Closing goes through the state, which removes the dialog.
+        event.preventDefault();
+        closeModal();
+      }}
+      onClose={closeModal}
+    >
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2
@@ -122,7 +73,7 @@ export function CookiePreferencesModal() {
         </div>
 
         {/* Scrollable Content */}
-        <div className="max-h-[60vh] space-y-6 overflow-y-auto pr-2">
+        <div className="max-h-[60svh] space-y-6 overflow-y-auto pr-2">
           {COOKIE_CATEGORIES.map((category) => {
             const isEssential = category.id === "essential";
             const isAnalytics = category.id === "analytics";
@@ -225,7 +176,6 @@ export function CookiePreferencesModal() {
             Cancel
           </button>
         </div>
-      </div>
-    </>
+    </dialog>
   );
 }

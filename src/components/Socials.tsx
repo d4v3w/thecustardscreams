@@ -8,6 +8,7 @@ const StreamingLinks = () => {
         <a
           href="https://open.spotify.com/artist/3PBO0gwS9iij6jj9hF8UJY"
           target="_blank"
+          rel="noopener noreferrer"
           title="Spotify"
         >
           <svg width="40px" height="40px" viewBox="0 0 40 40">
@@ -25,6 +26,7 @@ const StreamingLinks = () => {
           href="https://music.apple.com/gb/artist/the-custard-screams/1849364288"
           title="Apple Music"
           target="_blank"
+          rel="noopener noreferrer"
         >
           <svg width="40px" height="40px" viewBox="0 0 40 40">
             <path
@@ -40,6 +42,7 @@ const StreamingLinks = () => {
         <a
           href="https://www.youtube.com/@TheCustardScreams"
           target="_blank"
+          rel="noopener noreferrer"
           title="YouTube Music"
         >
           <svg width="40px" height="40px" viewBox="0 0 40 40">
@@ -55,6 +58,7 @@ const StreamingLinks = () => {
         <a
           href="https://music.amazon.com/artists/B0FYF69G9J/the-custard-screams"
           target="_blank"
+          rel="noopener noreferrer"
           title="Amazon Music"
         >
           <svg width="40px" height="40px" viewBox="0 0 512 512">
@@ -78,6 +82,7 @@ const SocialLinks = () => {
         <a
           href="https://www.instagram.com/thecustardscreams"
           target="_blank"
+          rel="noopener noreferrer"
           title="Instagram"
         >
           <svg width="40px" height="40px" viewBox="0 0 40 40">
@@ -92,6 +97,7 @@ const SocialLinks = () => {
         <a
           href="https://www.tiktok.com/@the.custard.screams"
           target="_blank"
+          rel="noopener noreferrer"
           className="flex items-center"
           title="TikTok"
         >
@@ -106,8 +112,9 @@ const SocialLinks = () => {
       </div>
       <div className="flex items-center">
         <a
-          href="https://www.facebook.com/profile.php"
+          href="https://www.facebook.com/profile.php?id=61572629866193"
           target="_blank"
+          rel="noopener noreferrer"
           title="Facebook"
         >
           <svg width="40px" height="40px" viewBox="0 0 40 40">

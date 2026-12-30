@@ -1,0 +1,1339 @@
+/*
+ * The scenes, their controls and the detail views. Plain layout first: with no
+ * scroll-driven animation, with reduced motion or on a very short screen, this
+ * is a page of full-height sections and nothing moves. The motion is one block
+ * near the end.
+ */
+
+.tcs,
+.tcs-sheet {
+  --amber: #fbbf24;
+  --red: #b00000;
+  --paper: #f4ecd8;
+  --bar: 5.25rem;
+  /* Wider than the strip at the screen edge that phones keep for the back
+     swipe, so no sideways row ever starts inside it. */
+  --edge: max(1.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --display: var(--font-bebas-neue), Impact, "Arial Black", sans-serif;
+
+  & main {
+    overflow-x: clip;
+  }
+
+  & a {
+    color: inherit;
+  }
+
+  & :is(a, button, iframe, summary):focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #000;
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Scenes ---------- */
+
+.tcs-scene {
+  position: relative;
+  isolation: isolate;
+  background: #000;
+}
+
+.tcs-stage {
+  position: relative;
+  overflow: clip;
+  min-block-size: 100svh;
+  background: #000;
+}
+
+.tcs-front {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2svh, 1.5rem);
+  min-block-size: 100svh;
+  max-inline-size: 84rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5svh, 3.5rem) var(--edge)
+    calc(var(--bar) + clamp(1rem, 3svh, 2rem));
+}
+
+/* One place for every heading: top left, on the same line in every scene. */
+.tcs .tcs-title {
+  align-self: start;
+  margin: 0 0 auto;
+  font-size: clamp(4rem, 2.5rem + 9vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-shadow: 0.03em 0.03em 0 #000;
+  transform-origin: 0 0;
+
+  #home & {
+    font-size: clamp(4.5rem, min(1.5rem + 21vw, 21svh), 13rem);
+  }
+}
+
+.tcs-lead {
+  max-inline-size: 38ch;
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.tcs-far {
+  position: absolute;
+  inset: 0;
+  background: #000;
+
+  & > img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+
+  /* Text sits on this, not on the picture. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(#000 22%, transparent 26%) 0 0 / 5px 5px,
+      linear-gradient(
+        to top,
+        #000 12%,
+        rgb(0 0 0 / 0.72) 55%,
+        rgb(0 0 0 / 0.45)
+      );
+  }
+
+  #home &::after {
+    background: linear-gradient(
+      to top,
+      #000 14%,
+      rgb(0 0 0 / 0.55) 48%,
+      rgb(0 0 0 / 0.12) 75%
+    );
+  }
+
+  #gallery & > img {
+    object-position: 50% 10%;
+  }
+}
+
+/* The band photo, cut into one leaning strip per player. */
+.tcs-slats {
+  position: absolute;
+  inset: 0 -9%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+
+  & > div {
+    overflow: clip;
+    margin-inline: -7%;
+    clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  }
+
+  & img {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* Beside the name instead of behind it, so it covers nobody's face. */
+  @media (min-width: 60rem) {
+    inset-inline: 21% -5%;
+  }
+
+  & [data-part="bass"] img {
+    object-position: 6% 0;
+  }
+  & [data-part="vocals"] img {
+    object-position: 25% 0;
+  }
+  & [data-part="guitar"] img {
+    object-position: 53% 0;
+  }
+  & [data-part="drums"] img {
+    object-position: 88% 0;
+  }
+}
+
+.tcs-logo {
+  position: absolute;
+  inset-block-start: clamp(1.25rem, 4svh, 4rem);
+  inset-inline-end: var(--edge);
+  inline-size: clamp(6rem, 24vw, 22rem);
+  block-size: auto;
+  border-radius: 50%;
+  box-shadow: 0 1rem 3rem #000;
+}
+
+/* Only ever seen while a scene is on its way in, in front of its heading. */
+.tcs-custard {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  inline-size: max(100%, 64rem);
+  max-inline-size: none;
+  block-size: 34svh;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  fill: var(--amber);
+}
+
+/* ---------- Controls ---------- */
+
+.tcs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcs .tcs-button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  padding: 0.35rem 1.25rem 0.2rem;
+  background: var(--amber);
+  color: #000;
+  font: 400 1.4rem/1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(0 6%, 98% 0, 100% 92%, 2% 100%);
+
+  &[data-quiet] {
+    background: var(--paper);
+  }
+
+  /* The clipped corners would cut an outline off, so draw focus inside. */
+  &:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: -7px;
+    box-shadow: none;
+  }
+}
+
+.tcs-socials {
+  overflow-x: clip;
+  margin-inline: -0.5rem;
+}
+
+.tcs .tcs-ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 1rem;
+  max-inline-size: 38rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  background: var(--amber);
+  color: #000;
+  text-decoration: none;
+  /* The tear-off line and its two punched holes. */
+  mask: radial-gradient(
+      circle at calc(100% - 6.5rem) 0,
+      transparent 0.6rem,
+      #000 0.65rem
+    )
+    top / 100% 51% no-repeat,
+    radial-gradient(
+      circle at calc(100% - 6.5rem) 100%,
+      transparent 0.6rem,
+      #000 0.65rem
+    )
+    bottom / 100% 51% no-repeat;
+
+  & > :not(.tcs-ticket-stub) {
+    grid-column: 1;
+  }
+
+  & strong {
+    font: 400 clamp(2.25rem, 1.5rem + 3vw, 4rem) / 0.9 var(--display);
+    text-transform: uppercase;
+  }
+
+  & .tcs-ticket-when {
+    font-weight: 700;
+  }
+
+  & .tcs-ticket-stub {
+    grid-area: 1 / 2 / span 3;
+    display: grid;
+    place-items: center;
+    inline-size: 5.25rem;
+    margin-inline-end: -0.25rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px dashed #000;
+    font: 400 1.5rem/1 var(--display);
+    text-transform: uppercase;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: -7px;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Rows ---------- */
+
+.tcs-row {
+  position: relative;
+
+  & > ul {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin: 0 -0.25rem;
+    padding: 0.5rem 0.25rem 0.75rem;
+    list-style: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  & li {
+    flex: none;
+    scroll-snap-align: start;
+    scroll-margin-inline: 0.25rem;
+  }
+}
+
+.tcs-row-buttons {
+  display: flex;
+  gap: 0.5rem;
+
+  & button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    background: #000;
+    border: 2px solid var(--amber);
+    color: var(--amber);
+    font-size: 1.25rem;
+    cursor: pointer;
+
+    &[aria-disabled="true"] {
+      border-color: #8a8a8a;
+      color: #8a8a8a;
+      cursor: default;
+    }
+  }
+}
+
+.tcs .tcs-stub {
+  display: flex;
+  inline-size: min(17rem, 68vw);
+  background: var(--paper);
+  color: #000;
+  text-decoration: none;
+
+  & img {
+    inline-size: 5.5rem;
+    block-size: 7.75rem;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  & > span {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  & strong {
+    font: 400 1.5rem/1 var(--display);
+    text-transform: uppercase;
+  }
+
+  & time {
+    margin-block-start: auto;
+    font-weight: 700;
+  }
+}
+
+.tcs-covers {
+  --tall: clamp(12rem, 38svh, 22rem);
+
+  & a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    overflow: clip;
+    box-sizing: border-box;
+    inline-size: calc(var(--tall) * 0.8);
+    block-size: var(--tall);
+    padding: 1rem;
+    font: 400 clamp(2.75rem, 2rem + 2.5vw, 4.25rem) / 0.85 var(--display);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  & small {
+    margin-block-end: auto;
+    font: 700 0.9375rem/1.3 var(--font-geist-sans), sans-serif;
+    text-transform: none;
+  }
+
+  & .tcs-film {
+    inline-size: min(var(--tall) * 1.15, 62vw);
+    color: #fff;
+
+    & img {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      object-position: 80% 50%;
+    }
+
+    & > span {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 3rem 1rem 1rem;
+      background: linear-gradient(to top, #000 45%, transparent);
+    }
+
+    & small {
+      display: block;
+      margin-block-end: 0.4rem;
+    }
+  }
+}
+
+/* Each song has its own colours, here and in its detail view. */
+[data-song] {
+  --ink: #000;
+  --sleeve: var(--amber);
+}
+[data-song="would-you"] {
+  --ink: #fff;
+  --sleeve: var(--red);
+}
+[data-song="tomorrow"] {
+  --ink: #000;
+  --sleeve: var(--paper);
+}
+
+.tcs .tcs-cover {
+  background:
+    repeating-linear-gradient(
+        -45deg,
+        transparent 0 0.7rem,
+        color-mix(in srgb, var(--ink) 16%, transparent) 0 1.4rem
+      )
+      0 0 / 100% 62% no-repeat,
+    var(--sleeve);
+  color: var(--ink);
+
+  & small {
+    align-self: start;
+    padding: 0.1rem 0.5rem;
+    background: var(--sleeve);
+  }
+}
+
+.tcs-wall {
+  --tall: clamp(15rem, 56svh, 40rem);
+
+  & a {
+    display: block;
+    block-size: var(--tall);
+    box-shadow: 0 1rem 2rem #000;
+  }
+
+  & img {
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: 100%;
+    aspect-ratio: 1447 / 2048;
+    object-fit: cover;
+  }
+
+  & [data-kind="artwork"] img {
+    aspect-ratio: 1;
+  }
+}
+
+/* ---------- About ---------- */
+
+#about {
+  background:
+    repeating-linear-gradient(
+        -45deg,
+        rgb(251 191 36 / 0.13) 0 0.7rem,
+        transparent 0 1.4rem
+      )
+      100% 0 / 45% 22rem no-repeat,
+    #000;
+
+  & .tcs-title {
+    margin-block-end: 1rem;
+  }
+
+  & h3 {
+    margin-block-start: 2rem;
+  }
+
+  @media (min-width: 60rem) {
+    & .tcs-front {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-flow: dense;
+      align-content: start;
+      column-gap: 4rem;
+
+      & > * {
+        grid-column: 1;
+      }
+
+      & > .tcs-photo {
+        grid-area: 2 / 2 / span 6;
+        position: sticky;
+        inset-block-start: 4rem;
+        block-size: calc(100svh - var(--bar) - 10rem);
+        object-fit: cover;
+        object-position: 53% 0;
+      }
+    }
+  }
+
+  & footer {
+    margin-block-start: 2rem;
+    line-height: 1.6;
+
+    & :is(a, button) {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      margin-inline-end: 1.5rem;
+      color: var(--amber);
+      text-decoration: underline;
+    }
+  }
+}
+
+.tcs-members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+    padding-block: 0.6rem 0.35rem;
+    border-block-end: 2px solid var(--amber);
+    font-size: 1.125rem;
+    line-height: 1.3;
+    text-align: end;
+  }
+
+  & strong {
+    font: 400 clamp(3.5rem, 2rem + 9vw, 8rem) / 0.9 var(--display);
+    text-transform: uppercase;
+  }
+}
+
+.tcs-photo {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.tcs-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  font-size: 1.125rem;
+
+  & dt {
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  & dd {
+    margin: 0;
+  }
+}
+
+/* ---------- Bottom bar ---------- */
+
+.tcs-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  border-block-start: 1px solid rgb(255 255 255 / 0.15);
+  background: #000;
+  padding-block-end: env(safe-area-inset-bottom);
+
+  & ul {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    max-inline-size: 44rem;
+    margin: 0 auto;
+    padding: 0.5rem;
+    list-style: none;
+  }
+
+  /* The marker slides to the current scene. aria-current says the same. */
+  & ul::before {
+    content: "";
+    grid-area: 1 / 1;
+    border-radius: 0.5rem;
+    background: var(--amber);
+    translate: calc(var(--at) * 100%) 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+  }
+
+  & li {
+    grid-row: 1;
+  }
+  & li:nth-child(1) {
+    grid-column: 1;
+  }
+  & li:nth-child(2) {
+    grid-column: 2;
+  }
+  & li:nth-child(3) {
+    grid-column: 3;
+  }
+  & li:nth-child(4) {
+    grid-column: 4;
+  }
+  & li:nth-child(5) {
+    grid-column: 5;
+  }
+
+  & a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &[aria-current] {
+      color: #000;
+    }
+  }
+
+  & .icon-container {
+    position: relative;
+    display: block;
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+}
+
+/* ---------- Detail views ---------- */
+
+.tcs-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: clamp(1.5rem, 5svh, 3.5rem) var(--edge) 3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #000;
+  color: #fff;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.8);
+  }
+
+  /* Same place and size as the scene headings, so it reads as one more scene. */
+  & h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(3.5rem, 2rem + 9vw, 8rem);
+    line-height: 0.86;
+    padding-inline-end: 6.5rem;
+  }
+
+  & h3 {
+    margin-block: 1.5rem 0.5rem;
+  }
+
+
+  & p {
+    max-inline-size: 60ch;
+    line-height: 1.5;
+
+    & a {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (min-width: 60rem) and (min-height: 36rem) {
+    inset: 4svh 0 auto;
+    inline-size: min(76rem, 100% - 8rem);
+    block-size: 92svh;
+    margin-inline: auto;
+    padding-inline: 4rem;
+  }
+}
+
+.tcs-close {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  block-size: 0;
+  text-align: end;
+
+  & button {
+    min-block-size: 2.75rem;
+    padding: 0.3rem 0.9rem 0.2rem;
+    background: #000;
+    border: 2px solid currentColor;
+    color: #fff;
+    font: 400 1.25rem/1 var(--display);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+}
+
+.tcs-sheet:is([data-look="song"], [data-look="record"]) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  & .tcs-close {
+    padding-inline: var(--edge);
+    inset-block-start: 1.25rem;
+    translate: 0 1.25rem;
+  }
+}
+
+.tcs-record,
+.tcs-song {
+  flex: 1;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: clamp(1.5rem, 5svh, 3.5rem) var(--edge) 2rem;
+
+  @media (min-width: 60rem) {
+    padding-inline: 4rem;
+  }
+}
+
+.tcs-song {
+  background: var(--sleeve);
+  color: var(--ink);
+
+  & :is(h2, h3) {
+    color: inherit;
+    text-shadow: none;
+  }
+
+  & h3 {
+    margin-block: 1.5rem 0.75rem;
+    font-size: 1.75rem;
+  }
+
+  & blockquote {
+    margin-block: 1rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 4px solid currentColor;
+    font-size: 1.125rem;
+    font-style: italic;
+  }
+
+  @media (min-width: 60rem) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
+
+    & h2 {
+      grid-column: 1 / -1;
+    }
+
+    & h3 {
+      margin-block-start: 0;
+    }
+  }
+
+  /* The words, shouted. */
+  & .tcs-lyrics {
+    max-inline-size: 34ch;
+    font: 400 clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem) / 1.08 var(--display);
+    text-transform: uppercase;
+  }
+}
+
+.tcs-tracks {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  background: #000;
+
+  & ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 0 calc(var(--edge) - 0.5rem);
+    list-style: none;
+  }
+
+  & a {
+    display: grid;
+    place-items: center;
+    min-block-size: 3.5rem;
+    padding-block-start: 0.2rem;
+    border-block-start: 4px solid transparent;
+    font: 400 1.35rem/1 var(--display);
+    text-transform: uppercase;
+    text-decoration: none;
+
+    &[aria-current] {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+  }
+}
+
+.tcs-bandcamp {
+  margin-block-end: 1rem;
+
+  & button {
+    min-block-size: 3rem;
+    padding: 0.35rem 1.25rem 0.2rem;
+    background: #000;
+    border: 2px solid #fff;
+    color: #fff;
+    font: 400 1.4rem/1 var(--display);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  & iframe {
+    inline-size: 100%;
+    max-inline-size: 30rem;
+    block-size: 7.5rem;
+    border: 0;
+    background: #000;
+  }
+}
+
+.tcs-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-block-size: 68svh;
+  max-inline-size: 100%;
+  background: #000;
+
+  & :is(iframe, button, img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    object-fit: cover;
+    cursor: pointer;
+  }
+
+  & button > span {
+    position: absolute;
+    inset: auto auto 1rem 1rem;
+    padding: 0.7rem 1.25rem 0.5rem;
+    background: var(--amber);
+    color: #000;
+    font: 400 1.5rem/1 var(--display);
+    text-transform: uppercase;
+  }
+}
+
+.tcs-figure {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+
+  & img {
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: auto;
+    max-block-size: 78svh;
+  }
+
+  & h2 {
+    font-size: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+    padding: 0;
+  }
+
+  @media (min-width: 60rem) {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+  }
+}
+
+.tcs-turn {
+  display: flex;
+  gap: 1.5rem;
+  margin-block-start: 1rem;
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--amber);
+    font: 400 1.4rem/1 var(--display);
+    text-transform: uppercase;
+  }
+}
+
+.tcs-sheet[data-look="text"] {
+  & h3 {
+    font-size: 1.75rem;
+    margin-block: 2rem 0.5rem;
+  }
+
+  & h4 {
+    margin-block: 1.25rem 0.25rem;
+  }
+
+  & ul {
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+
+  & li {
+    max-inline-size: 60ch;
+    margin-block: 0.25rem;
+  }
+
+  & li a {
+    color: var(--amber);
+    text-decoration: underline;
+  }
+}
+
+.tcs-sheet[data-look="press"] {
+  background: var(--paper);
+  color: #000;
+
+  & h2 {
+    color: #000;
+    text-shadow: none;
+  }
+
+  & blockquote {
+    margin: 0 0 1.5rem;
+    font: 400 clamp(1.35rem, 1rem + 1.6vw, 2.1rem) / 1.4 Georgia, serif;
+    text-wrap: pretty;
+  }
+
+  & :focus-visible {
+    outline-color: #000;
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+}
+
+.tcs-sheet[data-look="dates"] article {
+  padding: 1.5rem 0 0;
+
+  & h2 {
+    font-size: 1.75rem;
+  }
+
+  & li {
+    padding-block: 0.4rem;
+  }
+}
+
+.tcs-sheet[data-look="record"] .tcs-record ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & a {
+    display: block;
+    padding-block: 0.7rem 0.4rem;
+    border-block-end: 2px solid var(--amber);
+    font: 400 clamp(2.5rem, 2rem + 4vw, 5rem) / 0.95 var(--display);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A detail view grows out of the card that was pressed. */
+  .tcs-sheet:modal {
+    transition:
+      opacity 0.3s,
+      scale 0.4s cubic-bezier(0.2, 0.9, 0.25, 1),
+      display 0.4s allow-discrete,
+      overlay 0.4s allow-discrete;
+
+    &::backdrop {
+      transition: opacity 0.3s;
+    }
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.25;
+    }
+  }
+
+  .tcs-sheet::backdrop {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .tcs-sheet:not([open]) {
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.2s,
+      scale 0.2s ease-in,
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  .tcs-song > *,
+  .tcs-figure > * {
+    animation: tcs-arrive 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  }
+
+  .tcs-row a,
+  .tcs .tcs-button,
+  .tcs .tcs-ticket {
+    transition: scale 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+    &:active {
+      scale: 0.95;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        scale: 1.03;
+      }
+    }
+  }
+
+  @keyframes tcs-arrive {
+    from {
+      opacity: 0;
+      translate: 0 2rem;
+    }
+  }
+}
+
+/*
+ * Scroll-driven depth. rem in the height test follows the reader's own text
+ * size, so large text falls back to the plain page instead of being cut off.
+ */
+@media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% exit 0%) {
+    .tcs-scene {
+      view-timeline: --scene block;
+    }
+
+    /*
+     * A pinned scene lasts 2.3 screens: 1 arriving, 0.3 held still, 1 being
+     * covered by the next, which is pulled up to overlap it. lvh, so the phone's
+     * address bar coming and going never changes the layout; the content itself
+     * keeps to svh, so it is never under the bar.
+     */
+    .tcs-scene[data-pinned] {
+      block-size: 230lvh;
+      background: none;
+      pointer-events: none;
+    }
+
+    .tcs-scene[data-pinned] > .tcs-stage {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100lvh;
+      pointer-events: auto;
+    }
+
+    .tcs-scene + .tcs-scene {
+      margin-block-start: -100lvh;
+    }
+
+    /* Arriving. The far layer lags behind, so the scene opens like a window. */
+    .tcs-scene + .tcs-scene .tcs-far {
+      animation: tcs-far-in linear both;
+      animation-timeline: --scene;
+      animation-range: entry 0% entry 100%;
+    }
+
+    .tcs-scene + .tcs-scene .tcs-custard {
+      display: block;
+      animation: tcs-drip linear both;
+      animation-timeline: --scene;
+      animation-range: entry 35% entry 100%;
+    }
+
+    /* Heading: comes in far too big, lands in its place, then swells and goes. */
+    .tcs-title {
+      animation:
+        tcs-title-in linear both,
+        tcs-title-out linear forwards;
+      animation-timeline: --scene, --scene;
+      animation-range:
+        entry 30% entry 98%,
+        contain 26% contain 72%;
+    }
+
+    .tcs-rise {
+      --late: calc(var(--i) * 7%);
+      animation:
+        tcs-rise-in linear both,
+        tcs-rise-out linear forwards;
+      animation-timeline: --scene, --scene;
+      animation-range:
+        entry calc(45% + var(--late)) entry calc(76% + var(--late)),
+        contain calc(28% + var(--late)) contain calc(60% + var(--late));
+    }
+
+    /* Leaving: the stage falls back into the dark as the next one covers it. */
+    .tcs-scene[data-pinned] > .tcs-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      animation: tcs-dark linear forwards;
+      animation-timeline: --scene;
+      animation-range: contain 40% contain 100%;
+    }
+
+    .tcs-far > img {
+      animation: tcs-far-out linear both;
+      animation-timeline: --scene;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* Home has nothing before it, so its arrival runs on the clock. */
+    #home .tcs-title {
+      animation:
+        tcs-slam 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards,
+        tcs-title-out linear forwards;
+      animation-timeline: auto, --scene;
+      animation-range:
+        normal,
+        contain 26% contain 72%;
+    }
+
+    #home .tcs-rise {
+      animation:
+        tcs-arrive 0.6s calc(0.35s + var(--i) * 0.1s)
+          cubic-bezier(0.2, 0.9, 0.25, 1) backwards,
+        tcs-rise-out linear forwards;
+      animation-timeline: auto, --scene;
+      animation-range:
+        normal,
+        contain calc(28% + var(--late)) contain calc(60% + var(--late));
+    }
+
+    .tcs-logo {
+      animation: tcs-logo-out linear both;
+      animation-timeline: --scene;
+      animation-range: contain 0% contain 80%;
+    }
+
+    /* The band pulls apart: neighbours slide opposite ways. */
+    .tcs-slats img {
+      animation: tcs-slat linear both;
+      animation-timeline: --scene;
+      animation-range: contain 0% contain 100%;
+    }
+    .tcs-slats > :nth-child(odd) img {
+      --slide: -22%;
+    }
+    .tcs-slats > :nth-child(even) img {
+      --slide: 16%;
+      transform-origin: 50% 0;
+    }
+
+    /* About is ordinary page: each block arrives as it is reached. */
+    #about .tcs-title {
+      animation: tcs-title-in linear both;
+      animation-timeline: --scene;
+      animation-range: entry 30% entry 98%;
+    }
+
+    #about .tcs-rise {
+      animation: tcs-rise-in linear both;
+      animation-timeline: --scene;
+      animation-range: entry 60% entry 95%;
+    }
+
+    .tcs-members strong {
+      animation: tcs-side linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .tcs-photo {
+      animation: tcs-photo linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    /* Cards swing to face you as they cross a row. No overflow, no swing. */
+    .tcs-row li {
+      animation:
+        tcs-swing-in linear both,
+        tcs-swing-out linear forwards;
+      animation-timeline: view(inline), view(inline);
+      animation-range: entry, exit;
+    }
+  }
+}
+
+@keyframes tcs-far-in {
+  from {
+    translate: 0 -45%;
+  }
+}
+@keyframes tcs-far-out {
+  from {
+    scale: 1.02;
+  }
+  to {
+    scale: 1.3;
+  }
+}
+@keyframes tcs-drip {
+  to {
+    scale: 1 0;
+  }
+}
+@keyframes tcs-title-in {
+  from {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+@keyframes tcs-title-out {
+  to {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+@keyframes tcs-slam {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+@keyframes tcs-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 35svh;
+  }
+}
+@keyframes tcs-rise-out {
+  to {
+    opacity: 0;
+    translate: 0 -14svh;
+  }
+}
+@keyframes tcs-dark {
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes tcs-logo-out {
+  to {
+    translate: 0 -30svh;
+    rotate: 50deg;
+    scale: 1.6;
+  }
+}
+@keyframes tcs-slat {
+  from {
+    scale: 1.05;
+  }
+  to {
+    translate: 0 var(--slide);
+    scale: 1.45;
+  }
+}
+@keyframes tcs-side {
+  from {
+    opacity: 0;
+    translate: -40% 0;
+  }
+}
+@keyframes tcs-photo {
+  from {
+    opacity: 0.2;
+    scale: 0.8;
+  }
+}
+@keyframes tcs-swing-in {
+  from {
+    opacity: 0.4;
+    transform: perspective(50rem) rotateY(-55deg) scale(0.85);
+  }
+}
+@keyframes tcs-swing-out {
+  to {
+    opacity: 0.4;
+    transform: perspective(50rem) rotateY(55deg) scale(0.85);
+  }
+}
+
+@media (forced-colors: active) {
+  .tcs .tcs-button,
+  .tcs .tcs-ticket,
+  .tcs .tcs-cover,
+  .tcs-nav [aria-current] {
+    border: 2px solid LinkText;
+    clip-path: none;
+    mask: none;
+  }
+}

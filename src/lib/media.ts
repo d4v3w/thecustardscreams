@@ -1,12 +1,13 @@
 /**
  * The band's media record: gig posters, band photos and artwork. This list is
- * the only source for the gallery page, the past shows carousel and
+ * the only source for the gallery, the past shows and
  * /media.json, so adding an item here is all it takes.
  *
  * Images are hosted on UploadThing only: list the URL, never commit the file or
  * serve it from this site (that includes next/image). List only images the band
  * hosts itself, and leave out any date or venue that is not known.
  */
+import { LOGO } from "./band";
 import { formatDate } from "./press";
 
 export interface MediaItem {
@@ -70,4 +71,9 @@ export function mediaCaption({ title, venue, place, date }: MediaItem): string {
   return [title, venue, place, date && formatDate(date)]
     .filter(Boolean)
     .join(", ");
+}
+
+/** The file to show for an item. The listed logo is small, so use the large one. */
+export function pictureOf({ id, src, width, height }: MediaItem) {
+  return id === "logo" ? LOGO : { src, width, height };
 }

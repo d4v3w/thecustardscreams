@@ -8,6 +8,8 @@ export const reviews = [
     publisher: "Punk Rock Magazine",
     date: "2025-12-14",
     url: "https://punkrockmag.com/2025/12/14/the-custard-scream/",
+    quote:
+      "The Custard Screams' new three-track ST/EP feels like a solid snapshot of where the band is right now. Rooted in punk rock, the songs don't rely on speed alone—they breathe, groove, and give space for the message to land. It's straightforward music, but it's tight, well-executed, and honest, which makes it stick.",
   },
 ];
 
