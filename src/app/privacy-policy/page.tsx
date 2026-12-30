@@ -1,36 +1,21 @@
-/**
- * Privacy Policy Page
- * Feature: gdpr-cookie-compliance-enhancement, logo-on-subpages
- * Requirements: 2.4, 6.5, 6.6, 1.1, 3.1, 3.2, 3.4, 3.5, 7.1, 7.2, 7.3, 7.4, 7.5, 9.1, 9.2, 9.3, 9.4, 9.5
- */
+import { Sheet } from "~/components/site/Sheet";
+import { getCanonicalUrl } from "~/lib/metadata";
 
-import Link from "next/link";
-import Logo from "~/components/Logo";
+export const metadata = {
+  title: "Privacy Policy",
+  description: "How The Custard Screams website uses cookies and your data.",
+  alternates: { canonical: getCanonicalUrl("/privacy-policy") },
+};
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-black p-6 text-white">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-6">
-          <Logo />
-        </div>
-
-        <Link
-          href="/"
-          className="mb-6 inline-block text-amber-400 hover:underline"
-        >
-          ← Back to Home
-        </Link>
-
-        <h1 className="mb-6 text-4xl font-bold text-amber-400">
-          Privacy Policy
-        </h1>
-
+    <Sheet label="Privacy Policy" scene="about" look="text">
+        <h2>Privacy Policy</h2>
         <div className="space-y-6 text-white/90">
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-amber-400">
+            <h3>
               Introduction
-            </h2>
+            </h3>
             <p>
               The Custard Screams ("we", "our", or "us") respects your privacy
               and is committed to protecting your personal data. This privacy
@@ -40,13 +25,13 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-amber-400">
+            <h3>
               Cookies We Use
-            </h2>
-            
-            <h3 className="mb-2 mt-4 text-xl font-bold text-white">
-              Essential Cookies
             </h3>
+            
+            <h4>
+              Essential Cookies
+            </h4>
             <p className="mb-2">
               These cookies are necessary for the website to function and cannot
               be disabled.
@@ -65,9 +50,9 @@ export default function PrivacyPolicyPage() {
               Retention: 1 year
             </p>
 
-            <h3 className="mb-2 mt-4 text-xl font-bold text-white">
+            <h4>
               Analytics Cookies (Optional)
-            </h3>
+            </h4>
             <p className="mb-2">
               These cookies help us understand how visitors use our website.
             </p>
@@ -93,9 +78,9 @@ export default function PrivacyPolicyPage() {
               Retention: 2 years
             </p>
 
-            <h3 className="mb-2 mt-4 text-xl font-bold text-white">
+            <h4>
               Marketing Cookies (Optional)
-            </h3>
+            </h4>
             <p className="mb-2">
               These cookies are used by third parties to show relevant content.
             </p>
@@ -124,9 +109,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-amber-400">
+            <h3>
               Third-Party Services
-            </h2>
+            </h3>
             <p className="mb-2">We use the following third-party services:</p>
             <ul className="list-inside list-disc space-y-2 pl-4">
               <li>
@@ -145,9 +130,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-amber-400">
+            <h3>
               Your Rights
-            </h2>
+            </h3>
             <p className="mb-2">Under GDPR, you have the right to:</p>
             <ul className="list-inside list-disc space-y-1 pl-4">
               <li>Access your personal data</li>
@@ -159,14 +144,14 @@ export default function PrivacyPolicyPage() {
             </ul>
             <p className="mt-2">
               You can manage your cookie preferences at any time using the
-              "Cookie Settings" link in the footer.
+              "Cookie Settings" link at the end of the About section.
             </p>
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-amber-400">
+            <h3>
               Data Retention
-            </h2>
+            </h3>
             <p>
               We retain cookie data for the periods specified above. You can
               delete cookies at any time through your browser settings or by
@@ -175,9 +160,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-2xl font-bold text-amber-400">
+            <h3>
               Contact Us
-            </h2>
+            </h3>
             <p>
               If you have any questions about this privacy policy or our use of
               cookies, please contact us through our social media channels
@@ -191,7 +176,6 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }

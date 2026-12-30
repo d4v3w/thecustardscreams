@@ -21,10 +21,17 @@ pnpm playwright:install   # first run only
 pnpm test:e2e
 ```
 
+## Navigation
+
+The site is one page of full-screen scenes: Home, Shows, Music, Gallery and About. Songs, pictures, dates, the video,
+the review and the privacy policy open over it, each at its own address. About is always the last scene: add new ones
+before it (`src/lib/scenes.ts`).
+
 ## Gallery and media
 
-`src/lib/media.ts` is the one list of posters, photos and artwork. The gallery page, the past shows carousel and
-`/media.json` all come from it, newest first. To add an item, upload the image to UploadThing and add an entry. Images
+`src/lib/media.ts` is the one list of posters, photos and artwork. The gallery, the past shows and
+`/media.json` all come from it, newest first. To add an item, upload the image to UploadThing and add an entry (posters need
+their `width` and `height`). Images
 and videos are hosted there only: they are never committed or served by this site, which includes `next/image`.
 
 Copyright 2025.

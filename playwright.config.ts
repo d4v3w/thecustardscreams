@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Set PORT when something else already answers on 3000
+const port = process.env.PORT ?? '3000';
+const url = `http://localhost:${port}`;
+
 /**
  * Playwright configuration for Next.js E2E testing
  * See https://playwright.dev/docs/test-configuration
@@ -32,7 +36,7 @@ export default defineConfig({
   /* Shared settings for all the projects below */
   use: {
     /* Base URL to use in actions like `await page.goto('/')` */
-    baseURL: 'http://localhost:3000',
+    baseURL: url,
 
     /* Collect trace when retrying the failed test */
     trace: 'on-first-retry',
@@ -75,8 +79,8 @@ export default defineConfig({
    * hot reloads while a page is loading, which made `networkidle` waits time out.
    */
   webServer: {
-    command: 'pnpm build && pnpm start',
-    url: 'http://localhost:3000',
+    command: `pnpm build && pnpm start -p ${port}`,
+    url,
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
   },

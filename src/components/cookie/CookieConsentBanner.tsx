@@ -7,6 +7,8 @@
 
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCookieConsent } from "~/hooks/useCookieConsent";
 
@@ -16,61 +18,29 @@ import { useCookieConsent } from "~/hooks/useCookieConsent";
  */
 export function CookieConsentBanner() {
   const { acceptAll, rejectAll, openModal } = useCookieConsent();
-  const bannerRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
 
-  // Trap focus within banner
+  // It steps aside while the privacy policy is read. At every other address it
+  // is shown again, so it is above a detail view that opened since.
   useEffect(() => {
-    const banner = bannerRef.current;
-    if (!banner) return;
-
-    const focusableElements = banner.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    const handleTabKey = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-
-      if (e.shiftKey) {
-        if (document.activeElement === firstElement) {
-          lastElement?.focus();
-          e.preventDefault();
-        }
-      } else {
-        if (document.activeElement === lastElement) {
-          firstElement?.focus();
-          e.preventDefault();
-        }
-      }
-    };
-
-    document.addEventListener("keydown", handleTabKey);
-    firstElement?.focus();
-
-    return () => {
-      document.removeEventListener("keydown", handleTabKey);
-    };
-  }, []);
+    if (pathname === "/privacy-policy") return;
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [pathname]);
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-        aria-hidden="true"
-      />
-
-      {/* Banner */}
-      <div
-        ref={bannerRef}
-        className="fixed bottom-0 left-0 right-0 z-50 bg-black/95 p-4 shadow-lg backdrop-blur-sm md:p-6"
-        role="dialog"
-        aria-labelledby="cookie-consent-title"
-        aria-describedby="cookie-consent-description"
-        aria-modal="true"
-      >
-        <div className="mx-auto max-w-4xl">
+    <dialog
+      ref={ref}
+      className="cookie-dialog cookie-banner"
+      aria-labelledby="cookie-consent-title"
+      aria-describedby="cookie-consent-description"
+      // A choice is needed, so Escape does not close it.
+      closedby="none"
+      onCancel={(event) => event.preventDefault()}
+    >
+        <div className="mx-auto max-w-4xl p-4 md:p-6">
           <h2
             id="cookie-consent-title"
             className="mb-2 text-lg font-bold text-amber-400"
@@ -106,12 +76,14 @@ export function CookieConsentBanner() {
           {/* Privacy Policy Link */}
           <p className="mb-4 text-sm text-white/80">
             For more information, see our{" "}
-            <a
+            <Link
               href="/privacy-policy"
+              scroll={false}
+              data-opens
               className="text-amber-400 underline hover:text-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-black"
             >
               Privacy Policy
-            </a>
+            </Link>
             .
           </p>
 
@@ -142,7 +114,6 @@ export function CookieConsentBanner() {
             </button>
           </div>
         </div>
-      </div>
-    </>
+    </dialog>
   );
 }

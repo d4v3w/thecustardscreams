@@ -1,12 +1,13 @@
 /**
  * The band's media record: gig posters, band photos and artwork. This list is
- * the only source for the gallery page, the past shows carousel and
+ * the only source for the gallery, the past shows and
  * /media.json, so adding an item here is all it takes.
  *
  * Images are hosted on UploadThing only: list the URL, never commit the file or
  * serve it from this site (that includes next/image). List only images the band
  * hosts itself, and leave out any date or venue that is not known.
  */
+import { LOGO } from "./band";
 import { formatDate } from "./press";
 
 export interface MediaItem {
@@ -16,6 +17,9 @@ export interface MediaItem {
   src: string;
   alt: string;
   title: string;
+  /** The file's own size, so that its space is kept while it loads. */
+  width?: number;
+  height?: number;
   /** ISO day, e.g. 2025-05-31. */
   date?: string;
   venue?: string;
@@ -29,6 +33,8 @@ export const media: readonly MediaItem[] = [
     src: "https://xnrw2k7p6j.ufs.sh/f/kor843t3OqX1jhiX7K9CW63sKRVJPxiQH09w81nhzYZI5bMg",
     alt: "The Custard Screams at Freaks and Geeks - Stratford, London, November 21st 2025",
     title: "Philanthropunks 2025 poster",
+    width: 1447,
+    height: 2048,
     date: "2025-11-21",
     venue: "Freaks and Geeks",
     place: "Stratford, London",
@@ -39,6 +45,8 @@ export const media: readonly MediaItem[] = [
     src: "https://xnrw2k7p6j.ufs.sh/f/kor843t3OqX12Faf3d4f6C7O5UiyzsSR8NkawKYFJxpQXubM",
     alt: "The Custard Screams at Freaks and Geeks - Stratford, London, May 31st 2025",
     title: "Philanthropunks poster",
+    width: 1131,
+    height: 1600,
     date: "2025-05-31",
     venue: "Freaks and Geeks",
     place: "Stratford, London",
@@ -63,4 +71,9 @@ export function mediaCaption({ title, venue, place, date }: MediaItem): string {
   return [title, venue, place, date && formatDate(date)]
     .filter(Boolean)
     .join(", ");
+}
+
+/** The file to show for an item. The listed logo is small, so use the large one. */
+export function pictureOf({ id, src, width, height }: MediaItem) {
+  return id === "logo" ? LOGO : { src, width, height };
 }

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "./punk-icons.css";
 
 @theme {
   --font-sans:
@@ -9,113 +8,24 @@
     var(--font-bebas-neue), Impact, "Arial Black", "Franklin Gothic Bold", sans-serif;
 }
 
-/*
- * HTML and Body setup for scroll-snap.
- * height: 100% resolves against a static viewport reference, same as
- * 100vh - it doesn't track a mobile browser's address/toolbar chrome
- * showing and hiding as the page scrolls. 100dvh (dynamic viewport
- * height) does; it's listed second so it overrides the percentage in
- * browsers that support it, keeping this scroll container's own sizing
- * consistent with the min-height: 100dvh on the sections inside it.
- */
+/* The document scrolls. Keep focused controls clear of the bottom bar. */
 html {
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
-}
+  scroll-padding-block-end: 6.5rem;
+  scrollbar-gutter: stable;
+  background: #000;
 
-/*
- * Body is the scroll container with scroll-snap.
- * scroll-snap-type is "proximity", not "mandatory": at narrow viewport
- * widths the About section's content wraps to more lines than fits in
- * one viewport, so it's taller than its own min-height snap box. With
- * "mandatory", a single scroll gesture (a real touch fling especially)
- * that doesn't travel far enough to clear that overflow gets forced back
- * to About's own snap point instead of carrying through to the footer
- * beyond it - trapping the page and making the footer (and its Cookie
- * Settings link) unreachable in one continuous scroll, even though the
- * footer has its own valid snap point below. "proximity" still snaps
- * cleanly for normal scrolling near a section boundary, but doesn't
- * fight a scroll that's headed further than the nearest snap point -
- * exactly what's needed once content can be taller than one viewport.
- * Programmatic navigation (clicking a nav item, which calls
- * scrollIntoView on an explicit target) is unaffected either way.
- */
-body {
-  height: 100%;
-  height: 100dvh;
-  margin: 0;
-  padding: 0;
-  overflow-y: scroll;
-  overflow-x: hidden;
-  scroll-snap-type: y proximity;
-  scroll-padding-bottom: 80px; /* Account for bottom nav */
-  -webkit-overflow-scrolling: touch; /* iOS smooth scrolling */
-}
-
-/*
- * Ensure sections snap properly.
- * min-height uses both 100vh and 100dvh: 100vh is a static reference (the
- * viewport size with the mobile browser's address/toolbar chrome hidden),
- * while 100dvh tracks the *current* visible viewport as that chrome shows
- * and hides during scrolling. On mobile, sizing sections against the
- * stale 100vh reference while the bottom nav is `position: fixed` (which
- * is always positioned against the real, current viewport) can leave the
- * two disagreeing about where "the bottom of the screen" is after a
- * toolbar transition - which is exactly what scrolling down to the
- * footer, then opening the fixed-position cookie preferences modal, was
- * likely to trigger. 100dvh is listed second so it overrides 100vh in
- * browsers that support it (current mobile Safari/Chrome do); older
- * browsers keep the 100vh fallback.
- */
-section[data-section-id] {
-  min-height: 100vh;
-  min-height: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: normal;
-  scroll-margin-top: 0;
-  position: relative; /* Ensure sections are positioned */
-}
-
-/*
- * The footer (with the "Cookie Settings" link) follows the last snap
- * section in the DOM but had no snap point of its own. With
- * scroll-snap-type: y mandatory on body, that made it unreachable: the
- * browser always snapped back to the last section, never letting the
- * page scroll far enough to bring the footer fully into view. Giving it
- * a snap point too fixes that. Scoped to pages that actually use
- * scroll-snap sections (the single-page home layout) so it doesn't
- * introduce a new snap point on ordinary long-content pages, where
- * footer scrolling already works fine.
- */
-body:has(section[data-section-id]) footer {
-  scroll-snap-align: end;
-}
-
-/* Fade-in animation for sections */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
   }
 
-  .animate-fade-in {
-    animation: fade-in 0.6s ease-out forwards;
+  /* The page keeps its place while a dialog is open over it. */
+  &:has(dialog:modal) {
+    overflow: hidden;
   }
 }
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  
   *,
   *::before,
   *::after {
@@ -125,31 +35,30 @@ body:has(section[data-section-id]) footer {
   }
 }
 
-/* Inline list separators for song nav */
-.inline-sep {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-.inline-sep li:not(:first-child) {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 0.5rem;
-}
-.inline-sep li + li::before {
-  content: "|";
-  display: inline-flex;
-  margin-right: 0.5rem;
+/* ---------- Cookie dialogs ---------- */
+
+.cookie-dialog {
+  max-inline-size: none;
+  max-block-size: 100svh;
+  overflow-y: auto;
+  border: 0;
+  background: #0b0b0b;
+  color: #fff;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
 }
 
-/* Hide scrollbars for carousel while maintaining scroll functionality */
-.scrollbar-hide {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+.cookie-banner {
+  inline-size: 100%;
+  margin: auto 0 0;
+  border-block-start: 4px solid #fbbf24;
+  padding-block-end: env(safe-area-inset-bottom);
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+.cookie-preferences {
+  inline-size: min(42rem, 100% - 1.5rem);
+  margin: auto;
+  border: 2px solid #fbbf24;
 }
