@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * rightly refuses, so the tests of the GPU's custard take that caveat away and
  * give the frames an even clock. The draws are counted and not carried out, as
  * software takes about a second for each, except the few a test reads back to
- * see where the custard is. How it looks and how fast it is are not tested.
+ * see that the custard is there. How it looks and how fast it is are not tested.
  */
 
 const glug = (page: Page) => page.locator('canvas.tcs-glug');
@@ -38,17 +38,27 @@ const allowSoftwareGpu = (page: Page, frame = 16) =>
     WebGL2RenderingContext.prototype.drawArrays = function (this: WebGL2RenderingContext, ...args) {
       const seen = window as Seen;
       seen.draws = (seen.draws ?? 0) + 1;
+      seen.blank = false;
       if (!seen.look) return;
       // Asked to look: carry this one out and read it back before it is gone.
       draw.apply(this, args);
       seen.look(this);
       seen.look = undefined;
     };
+
+    const clear = WebGL2RenderingContext.prototype.clear;
+    WebGL2RenderingContext.prototype.clear = function (this: WebGL2RenderingContext, mask) {
+      (window as Seen).blank = true;
+      clear.call(this, mask);
+    };
   }, frame);
 
-type Seen = Window & { draws?: number; look?: (gl: WebGL2RenderingContext) => void };
+type Seen = Window & { draws?: number; blank?: boolean; look?: (gl: WebGL2RenderingContext) => void };
 
 const draws = (page: Page) => page.evaluate(() => (window as Seen).draws ?? 0);
+
+/** True when the canvas was last wiped, with nothing drawn on it since. */
+const blank = (page: Page) => page.evaluate(() => (window as Seen).blank === true);
 
 /** Carries out one draw and counts the custard's pixels over an element. */
 const custardOver = (page: Page, selector: string) =>
@@ -122,21 +132,31 @@ test.describe('drawn by the GPU', () => {
     });
   }
 
-  test('clears the heading once landed on a phone on its side', async ({ page }) => {
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto('/');
-    await expect.poll(() => draws(page)).toBeGreaterThan(20);
+  // A phone on its side, and a small window just as short of room.
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 900, height: 500 },
+  ]) {
+    test(`leaves a landed scene clear and draws again on the way back at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await expect.poll(() => draws(page)).toBeGreaterThan(20);
 
-    // Half way in it is there to be seen, so the look below can see it.
-    await scrollTo(page, 'shows', -0.5);
-    await expect(page.locator('#shows > canvas.tcs-glug')).toHaveCount(1);
-    expect(await custardOver(page, '#shows > canvas.tcs-glug')).toBeGreaterThan(0);
+      // Half way in it is there to be seen.
+      await scrollTo(page, 'shows', -0.5);
+      await expect(page.locator('#shows > canvas.tcs-glug')).toHaveCount(1);
+      expect(await custardOver(page, '#shows > canvas.tcs-glug')).toBeGreaterThan(0);
 
-    await scrollTo(page, 'shows');
-    const landed = await draws(page);
-    await expect.poll(() => draws(page)).toBeGreaterThan(landed + 90);
-    expect(await custardOver(page, '#shows .tcs-title')).toBe(0);
-  });
+      // Landed, it is all above the screen: the canvas is wiped and left alone.
+      await scrollTo(page, 'shows');
+      await expect.poll(() => still(page)).toBe(true);
+      expect(await blank(page)).toBe(true);
+
+      await scrollTo(page, 'shows', -0.2);
+      await expect.poll(() => still(page)).toBe(false);
+      expect(await custardOver(page, '#shows > canvas.tcs-glug')).toBeGreaterThan(0);
+    });
+  }
 
   test('draws nothing once scrolled past, in a hidden tab or behind a detail view', async ({ page }) => {
     await page.goto('/');

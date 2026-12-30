@@ -345,12 +345,12 @@ export function pour(
     for (const drop of splashes) if (drops.length < DROPS) drops.push(drop);
   };
 
-  const draw = (top: number, risen: number) => {
-    // Read now: the address bar coming and going does not measure again.
-    const view = innerHeight;
-    // A phone on its side has no room under the seam for both the custard and
-    // the heading, so the whole shape leaves over the top as the scene lands.
-    const lift = width > view && view < 500 ? 48 * k * ramp(0.74, 1, risen) : 0;
+  const wipe = () => {
+    gl.scissor(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  };
+
+  const draw = (top: number, view: number, lift: number) => {
     gl.uniform1f(uniform.up, up - lift);
     drips.forEach((drip, i) => {
       dripData.set([drip.x, drip.y, drip.half, drip.ball], i * 4);
@@ -380,8 +380,7 @@ export function pour(
     gl.uniform1fv(uniform.crest, crest);
     gl.uniform1f(uniform.time, clock);
     // Shade only the part of the canvas that is on the screen.
-    gl.scissor(0, 0, canvas.width, canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    wipe();
     const from = clamp(up - top, 0, height);
     const to = clamp(up - top + view, 0, height);
     gl.scissor(0, Math.floor((height - to) * sharp), canvas.width, Math.ceil((to - from) * sharp));
@@ -473,11 +472,21 @@ export function pour(
       opening = Math.min(1, opening + dt / 1.8);
       risen = Math.min(risen, opening);
     } else opening = 1;
-    const floor = view - (bar?.offsetHeight ?? 0) - top;
+    // A short landscape screen (a phone on its side, a small window) has no room
+    // under the seam for both the custard and the heading, so the whole shape
+    // leaves over the top as the scene lands.
+    const lift = width > view && view <= 600 ? 48 * k * ramp(0.74, 1, risen) : 0;
+    const floor = view - (bar?.offsetHeight ?? 0) - top + lift;
     // Whole steps only, so the bounce is the same at 60 and 120 frames a second.
     spare += dt;
     for (; spare >= 1 / 120; spare -= 1 / 120) step(1 / 120, risen, floor);
-    draw(top, risen);
+    // All of it, ink and melted edges too, is above the screen: wipe the last
+    // frame and sleep until a scroll brings it back.
+    if (top + reach() + 12 * k <= lift) {
+      wipe();
+      return rest();
+    }
+    draw(top, view, lift);
     wake();
   };
 
