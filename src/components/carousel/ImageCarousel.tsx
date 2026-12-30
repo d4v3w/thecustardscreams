@@ -19,20 +19,35 @@ export default function ImageCarousel({
     <>
       <Carousel
         items={images}
-        renderItem={(image) => (
-          <button
-            onClick={() => openLightbox(image)}
-            className="w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
-            aria-label={`View full size: ${image.alt}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={image.src}
-              alt={image.alt}
-              className="h-full w-full max-w-full rounded-lg object-contain"
-            />
-          </button>
-        )}
+        renderItem={(image) => {
+          const thumbnail = (
+            <button
+              onClick={() => openLightbox(image)}
+              className="w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
+              aria-label={`View full size: ${image.alt}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={image.src}
+                alt={image.alt}
+                loading="lazy"
+                decoding="async"
+                className={`w-full max-w-full rounded-lg object-contain ${image.caption ? 'h-[45vh]' : 'h-full'}`}
+              />
+            </button>
+          );
+
+          if (!image.caption) return thumbnail;
+
+          return (
+            <figure>
+              {thumbnail}
+              <figcaption className="mt-2 text-center text-sm">
+                {image.caption}
+              </figcaption>
+            </figure>
+          );
+        }}
         className={className}
         ariaLabel={ariaLabel}
       />

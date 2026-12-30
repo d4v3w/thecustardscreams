@@ -10,7 +10,7 @@ export default function CarouselPagination({
 }: CarouselPaginationProps) {
   return (
     <div
-      className="mt-4 flex justify-center gap-2"
+      className="mt-4 flex flex-wrap justify-center gap-2"
       role="tablist"
       aria-label="Carousel pagination"
     >

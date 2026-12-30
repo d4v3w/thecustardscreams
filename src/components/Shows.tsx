@@ -1,18 +1,8 @@
-import { ImageCarousel, type CarouselImage } from './carousel';
+import { media, newestFirst } from '~/lib/media';
+import { ImageCarousel } from './carousel';
 
 const Shows = () => {
-  const images: CarouselImage[] = [
-    {
-      src: "https://xnrw2k7p6j.ufs.sh/f/kor843t3OqX1jhiX7K9CW63sKRVJPxiQH09w81nhzYZI5bMg",
-      alt: "The Custard Screams at Freaks and Geeks - Stratford, London, November 21st 2025",
-      id: "show-1",
-    },
-    {
-      src: "https://xnrw2k7p6j.ufs.sh/f/kor843t3OqX12Faf3d4f6C7O5UiyzsSR8NkawKYFJxpQXubM",
-      alt: "The Custard Screams at Freaks and Geeks - Stratford, London, May 31st 2025",
-      id: "show-2",
-    },
-  ];
+  const images = newestFirst(media).filter((item) => item.kind === "poster");
 
   return (
     <article className="p-2 md:p-3">

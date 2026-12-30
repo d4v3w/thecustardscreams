@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { BottomNavProps } from "~/lib/types";
 import { SECTIONS } from "~/lib/types";
@@ -18,6 +19,7 @@ export default function BottomNav({
   const pathname = usePathname();
   const router = useRouter();
   const isHomePage = pathname === "/";
+  const isGallery = pathname === "/gallery";
 
   const handleNavigate = (sectionId: string) => {
     if (isHomePage) {
@@ -44,12 +46,31 @@ export default function BottomNav({
             <NavItem
               key={section.id}
               section={section}
-              isActive={activeSection === section.id}
+              isActive={!isGallery && activeSection === section.id}
               onClick={() => handleNavigate(section.id)}
               iconType={iconType as "home" | "music" | "shows" | "about"}
             />
           );
         })}
+        {/* A page of its own, not a home page section, so a link */}
+        <Link
+          href="/gallery"
+          aria-label="Gallery page"
+          aria-current={isGallery ? "page" : undefined}
+          className={`flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-3 py-2 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-black ${
+            isGallery
+              ? "bg-amber-400 text-black"
+              : "bg-transparent text-white hover:bg-white/10"
+          }`}
+        >
+          <span
+            className={`icon-container relative block h-8 w-8 ${isGallery ? "active" : ""}`}
+            aria-hidden="true"
+          >
+            <span className="icon-gallery" />
+          </span>
+          <span className="text-xs font-bold">Gallery</span>
+        </Link>
       </div>
     </nav>
   );
