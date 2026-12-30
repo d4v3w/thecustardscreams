@@ -9,7 +9,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isSectionVisible, parseHash, validateHash } from "~/lib/navigationUtils";
+import { parseHash, validateHash } from "~/lib/navigationUtils";
 import type { SectionId } from "~/lib/types";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -73,8 +73,7 @@ export function useHashSync(options: UseHashSyncOptions): UseHashSyncReturn {
   const focusTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   /**
-   * Scroll to a specific section
-   * Only scrolls if section is NOT already visible (prevents page jumps)
+   * Scroll to a specific section, even if part of it is already on screen
    * Manages keyboard focus for accessibility
    * Security: No XSS risk - only manipulates scroll position and focus
    */
@@ -92,19 +91,9 @@ export function useHashSync(options: UseHashSyncOptions): UseHashSyncReturn {
       return;
     }
 
-    // Check if section is already visible (prevents jarring page jumps)
-    // Only trust this when scroll is idle: while a previous programmatic
-    // scroll is still animating, "visible" is computed against the current
-    // (stale) position, not where that in-flight scroll is headed. Skipping
-    // here during rapid clicks left the hash pointing at one section while
-    // an earlier click's un-superseded scrollIntoView carried the page to
-    // another, desyncing the URL/nav highlight from what was on screen.
-    const alreadyVisible =
-      !isProgrammaticScroll() && isSectionVisible(sectionId, sectionRefs, 0.3);
-
-    if (alreadyVisible) {
-      // Section is already visible, no need to scroll
-      // This is critical for seamless hash updates during manual scroll
+    // Nothing to do if the section is already exactly in place. Only trusted
+    // when idle: an earlier scroll may be about to move the page away.
+    if (!isProgrammaticScroll() && Math.abs(ref.current.getBoundingClientRect().top) < 1) {
       return;
     }
 
@@ -180,7 +169,7 @@ export function useHashSync(options: UseHashSyncOptions): UseHashSyncReturn {
   /**
    * Handle hash change events
    * Parses, validates, and updates current section state
-   * Triggers scroll if section is not already visible
+   * Triggers a scroll to that section
    * Security: Validates hash against whitelist before using
    */
   const handleHashChange = useCallback(() => {
@@ -201,7 +190,7 @@ export function useHashSync(options: UseHashSyncOptions): UseHashSyncReturn {
       setCurrentSection(validatedHash);
       onHashChange?.(validatedHash);
       
-      // Scroll to section if not already visible
+      // Scroll to section
       scrollToSection(validatedHash);
     }
   }, [sections, onHashChange, scrollToSection]);

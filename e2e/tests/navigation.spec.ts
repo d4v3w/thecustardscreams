@@ -240,3 +240,107 @@ test.describe('Footer reachability on the single-page home layout', () => {
   });
 });
 
+
+test.describe('Bottom bar taps and highlight (issue #151)', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  const navButton = (page: Page, name: RegExp) =>
+    page.locator('nav').getByRole('button', { name });
+  const music = /^Music/;
+  const shows = /live shows/;
+  const about = /^About/;
+  const home = /^Home/;
+
+  // Position of a section's top edge below the top of the screen.
+  const topOf = (page: Page, id: string) =>
+    page.evaluate(
+      (id) => document.querySelector(`[data-section-id="${id}"]`)!.getBoundingClientRect().top,
+      id,
+    );
+
+  // Scroll so that the section's top edge sits `offset` px below the top of the screen.
+  const scrollSectionTo = (page: Page, id: string, offset: number) =>
+    page.evaluate(
+      ([id, offset]) => {
+        const el = document.querySelector(`[data-section-id="${id}"]`)!;
+        document.body.scrollBy({ top: el.getBoundingClientRect().top - offset, behavior: 'instant' });
+      },
+      [id, offset] as const,
+    );
+
+  // Snap would move the page away from the exact positions these tests need.
+  async function openWithoutSnap(page: Page) {
+    await page.goto('/');
+    await page.addStyleTag({ content: 'body { scroll-snap-type: none !important; }' });
+    await page.waitForTimeout(1000); // fade-in
+  }
+
+  test('a tap scrolls to a section that is already partly on screen', async ({ page }) => {
+    await openWithoutSnap(page);
+    await scrollSectionTo(page, 'shows', 300);
+    await page.waitForTimeout(600);
+
+    await navButton(page, shows).click();
+
+    await expect.poll(async () => Math.abs(await topOf(page, 'shows'))).toBeLessThan(2);
+  });
+
+  test('a second tap on the same item works straight after scrolling away', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openWithoutSnap(page);
+
+    await navButton(page, shows).click();
+    await expect.poll(async () => Math.abs(await topOf(page, 'shows'))).toBeLessThan(2);
+    await page.waitForTimeout(300);
+    await scrollSectionTo(page, 'home', 0);
+    await page.waitForTimeout(300);
+    await navButton(page, shows).click();
+
+    await expect.poll(async () => Math.abs(await topOf(page, 'shows'))).toBeLessThan(2);
+  });
+
+  test('the highlight follows a scroll made straight after a tap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openWithoutSnap(page);
+
+    await navButton(page, music).click();
+    await expect.poll(async () => Math.abs(await topOf(page, 'music'))).toBeLessThan(2);
+    await page.waitForTimeout(300);
+    await scrollSectionTo(page, 'home', 0);
+
+    await expect(navButton(page, home)).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('About is highlighted once it fills most of the screen below Music', async ({ page }) => {
+    await openWithoutSnap(page);
+    await scrollSectionTo(page, 'music', 0);
+    await expect(navButton(page, music)).toHaveAttribute('aria-current', 'page');
+
+    await scrollSectionTo(page, 'about', 320);
+
+    await expect(navButton(page, about)).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('there is no resting point 80px below the top of a section', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    await page.evaluate(() => document.body.scrollTo({ top: 70, behavior: 'instant' }));
+
+    await expect.poll(() => page.evaluate(() => document.body.scrollTop)).toBe(0);
+  });
+
+  test('the bar does not cover the end of the footer', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+
+    await page.evaluate(() =>
+      document.body.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+    );
+    await page.waitForTimeout(500);
+
+    const footer = (await page.locator('footer').boundingBox())!;
+    const nav = (await page.locator('nav').last().boundingBox())!;
+    expect(footer.y + footer.height).toBeLessThanOrEqual(nav.y + 1);
+  });
+});

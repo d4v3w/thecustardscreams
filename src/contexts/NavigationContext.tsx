@@ -65,33 +65,42 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         scrollListenerCleanupRef.current();
       }
       
-      // Set up scroll completion detection
+      // Set up scroll completion detection. body is the element that scrolls,
+      // and its scroll events don't reach window. scrollend says when it has
+      // stopped; without it, take 100ms without a scroll event to mean that
+      // (a slow frame can look the same, and release the lock early).
+      const scroller = document.body;
+      const hasScrollEnd = "onscrollend" in window;
       let scrollTimeout: NodeJS.Timeout;
       let fallbackTimeout: NodeJS.Timeout;
-      
+
+      const finish = () => {
+        programmaticScrollRef.current = false;
+        cleanup();
+      };
+
       const handleScroll = () => {
         clearTimeout(scrollTimeout);
-        scrollTimeout = setTimeout(() => {
-          programmaticScrollRef.current = false;
-          cleanup();
-        }, 100);
+        scrollTimeout = setTimeout(finish, 100);
       };
-      
+
       const cleanup = () => {
         clearTimeout(scrollTimeout);
         clearTimeout(fallbackTimeout);
-        window.removeEventListener('scroll', handleScroll);
+        scroller.removeEventListener('scroll', handleScroll);
+        scroller.removeEventListener('scrollend', finish);
         scrollListenerCleanupRef.current = null;
       };
-      
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      
-      // Fallback: clear after 1500ms if scroll events don't fire
-      fallbackTimeout = setTimeout(() => {
-        programmaticScrollRef.current = false;
-        cleanup();
-      }, 1500);
-      
+
+      if (hasScrollEnd) {
+        scroller.addEventListener('scrollend', finish, { passive: true });
+      } else {
+        scroller.addEventListener('scroll', handleScroll, { passive: true });
+      }
+
+      // Fallback: clear after 1500ms if nothing scrolls
+      fallbackTimeout = setTimeout(finish, 1500);
+
       scrollListenerCleanupRef.current = cleanup;
     }
   }, []);

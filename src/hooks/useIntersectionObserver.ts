@@ -68,7 +68,8 @@ export function useIntersectionObserver(
      */
     const updateActiveSection = () => {
       const windowHeight = window.innerHeight;
-      const visibleTop = 0 + topInset;
+      // A negative inset shrinks the area at both edges
+      const visibleTop = -topInset;
       const visibleBottom = windowHeight + bottomInset;
 
       let maxRatio = 0;

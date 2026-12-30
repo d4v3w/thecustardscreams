@@ -49,7 +49,6 @@ body {
   overflow-y: scroll;
   overflow-x: hidden;
   scroll-snap-type: y proximity;
-  scroll-padding-bottom: 80px; /* Account for bottom nav */
   -webkit-overflow-scrolling: touch; /* iOS smooth scrolling */
 }
 
@@ -90,6 +89,17 @@ section[data-section-id] {
  */
 body:has(section[data-section-id]) footer {
   scroll-snap-align: end;
+}
+
+/*
+ * Keep the footer and focused controls clear of the fixed bottom nav. This is
+ * scroll-margin on them, not scroll-padding on body: the padding made every
+ * full-height section taller than its snap area, which left a second resting
+ * point 80px below the top of each one.
+ */
+footer,
+:where(a[href], button, input, select, textarea) {
+  scroll-margin-bottom: 6rem;
 }
 
 /* Fade-in animation for sections */
