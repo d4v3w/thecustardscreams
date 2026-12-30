@@ -122,6 +122,13 @@
       rgb(0 0 0 / 0.55) 48%,
       rgb(0 0 0 / 0.12) 75%
     );
+
+    /* The photo starts below the name here: soften its top edge. */
+    @media (width < 60rem) {
+      background:
+        linear-gradient(#000 36%, transparent 44%),
+        linear-gradient(to top, #000 14%, rgb(0 0 0 / 0.55) 34%, transparent 50%);
+    }
   }
 
   #gallery & > img {
@@ -153,12 +160,10 @@
   /* Below the name on a phone and beside it on a wide screen, so the name
      covers nobody's face. */
   inset-block-start: 36%;
-  mask-image: linear-gradient(transparent, #000 6%);
 
   @media (min-width: 60rem) {
     inset-block-start: 0;
     inset-inline: 21% -5%;
-    mask-image: none;
   }
 
   & [data-part="bass"] img {
@@ -923,6 +928,25 @@
   }
 }
 
+/* Close sits above the picture on a phone, and beside it on a wide screen. */
+.tcs-sheet[data-look="picture"] {
+  @media (width < 60rem) {
+    padding-block-start: 5.25rem;
+
+    & .tcs-close {
+      translate: 0 -3.75rem;
+    }
+  }
+}
+
+.tcs-sheet[data-look="video"] p {
+  margin-block-start: 1rem;
+}
+
+.tcs-sheet[data-look="dates"] .text-center p {
+  margin-inline: auto;
+}
+
 .tcs-turn {
   display: flex;
   gap: 1.5rem;
@@ -997,8 +1021,12 @@
   }
 }
 
+.tcs-sheet[data-look="record"] h2 {
+  font-size: clamp(3.5rem, 2rem + 6vw, 6.25rem);
+}
+
 .tcs-sheet[data-look="record"] .tcs-record ul {
-  margin: 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 

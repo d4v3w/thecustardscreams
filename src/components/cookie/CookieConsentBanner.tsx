@@ -8,9 +8,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { useCookieConsent } from "~/hooks/useCookieConsent";
-import { useModal } from "~/hooks/useModal";
 
 /**
  * Cookie Consent Banner Component
@@ -19,7 +19,16 @@ import { useModal } from "~/hooks/useModal";
 export function CookieConsentBanner() {
   const { acceptAll, rejectAll, openModal } = useCookieConsent();
   const ref = useRef<HTMLDialogElement>(null);
-  useModal(ref);
+  const pathname = usePathname();
+
+  // It steps aside while the privacy policy is read. At every other address it
+  // is shown again, so it is above a detail view that opened since.
+  useEffect(() => {
+    if (pathname === "/privacy-policy") return;
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [pathname]);
 
   return (
     <dialog

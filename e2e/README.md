@@ -41,7 +41,7 @@ pnpm playwright:install
 ### Running Tests
 
 The browser tests are not part of `pnpm check`: run them by hand. They build the site and run it with `pnpm start`.
-Unless the `CI` environment variable is set, a server already on port 3000 is reused.
+Unless the `CI` environment variable is set, a server already on port 3000 is reused: set `PORT` to use another port.
 
 ```bash
 # Run all E2E tests (headless mode)
@@ -87,17 +87,6 @@ test.describe('Feature Name', () => {
 });
 ```
 
-### Using Test Helpers
-
-```typescript
-import { navigateToPage, waitForElement } from '../fixtures/test-helpers';
-
-test('should use helpers', async ({ page }) => {
-  await navigateToPage(page, '/music');
-  await waitForElement(page, '.music-player');
-});
-```
-
 ### Visual Regression Testing
 
 ```typescript
@@ -130,7 +119,7 @@ When you make intentional UI changes:
 pnpm test:e2e --update-snapshots
 
 # Update snapshots for specific test
-pnpm test:e2e home.spec.ts --update-snapshots
+pnpm test:e2e site.spec.ts --update-snapshots
 ```
 
 **Important**: Review visual diffs carefully before updating baselines to ensure changes are intentional.
@@ -232,7 +221,7 @@ cat playwright-report/results.json
 
 ```bash
 # Run specific test file
-pnpm test:e2e e2e/tests/home.spec.ts
+pnpm test:e2e e2e/tests/site.spec.ts
 
 # Run tests matching pattern
 pnpm test:e2e --grep "navigation"
@@ -240,18 +229,8 @@ pnpm test:e2e --grep "navigation"
 
 ## Test Organization
 
-```
-e2e/
-├── tests/              # Test files
-│   ├── home.spec.ts
-│   ├── navigation.spec.ts
-│   ├── music.spec.ts
-│   └── shows.spec.ts
-├── fixtures/           # Test helpers and utilities
-│   └── test-helpers.ts
-├── screenshots/        # Visual regression baselines
-└── README.md          # This file
-```
+- `tests/site.spec.ts`: the scenes, the detail views and their addresses, the cookie choice and `/media.json`
+- `global-setup.ts`: stores a cookie choice, so that the banner is not over every test
 
 ## Best Practices
 
@@ -298,10 +277,6 @@ await page.waitForSelector('.music-player', { state: 'visible' });
 ### 4. Keep Tests Independent
 
 Each test should be able to run independently without relying on other tests.
-
-### 5. Use Test Helpers
-
-Reuse common operations through test helpers to keep tests DRY.
 
 ## Troubleshooting
 

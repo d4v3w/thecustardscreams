@@ -7,7 +7,7 @@ const subscribe = () => () => undefined;
 
 /**
  * The next show as a ticket stub. Decided in the browser, so a static build
- * cannot keep selling a gig that has been; the server renders the plain link.
+ * cannot keep selling a gig that has been; the server's page points at the list instead.
  */
 export function NextGig() {
   const url = useSyncExternalStore(
@@ -16,12 +16,18 @@ export function NextGig() {
       gigs
         .filter((gig) => isDateAhead(gig.date, new Date()))
         .sort((a, b) => a.date.localeCompare(b.date))[0]?.url ?? null,
-    () => null,
+    () => undefined,
   );
   const gig = gigs.find((item) => item.url === url);
 
   if (!gig) {
-    return <p className="tcs-ticket">Next show to be announced</p>;
+    return (
+      <p className="tcs-ticket">
+        {url === undefined
+          ? "See all dates for the next show"
+          : "Next show to be announced"}
+      </p>
+    );
   }
 
   return (

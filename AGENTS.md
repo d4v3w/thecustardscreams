@@ -10,31 +10,35 @@ Scripts are in `package.json`; only the traps are written here.
 - Browser tests (Playwright) are not part of `pnpm check`; run them by hand: `pnpm playwright:install` once, then
   `pnpm test:e2e`. More in `e2e/README.md`.
 - Playwright's web server (`webServer` in `playwright.config.ts`) builds the site and serves it with `pnpm start` on
-  port 3000. Unless `CI` is set, it reuses whatever already answers there, so check that the port is not serving an
-  old build or another checkout.
+  port 3000, or on `PORT`. Unless `CI` is set, it reuses whatever already answers there, so check that the port is not
+  serving an old build or another checkout.
 - ESLint ignores `e2e/`; the type check includes it.
 - `pnpm build` then runs `next-sitemap` (the `postbuild` script), which writes into `public/`.
 
-## Content lives in more than one place
+## One app, one copy of the content
 
-- The home page is one scrolling page built from `src/app/_components/`. `/music`, `/live-shows` and `/about` are
-  separate routes with their own copy of much of the same content. Change both, or say why not.
-- Upcoming gig links and press reviews are data in `src/lib/press.ts`. Only add pages confirmed to be genuine and
-  about this band.
-- Song pages are listed by hand, under `src/app/music/the-custard-screams-ep/`: `validSongs` and the song links in
-  `[slug]/page.tsx`, the same links again in `page.tsx` (the EP page), and one file per song in `songs/`.
+- The root layout renders the whole site (`src/components/site/Site.tsx`) as full-screen scenes and keeps it mounted.
+  Pages under `src/app/` add to it: a detail view (`Sheet`, a modal dialog with its own address) or, for `/music`,
+  `/gallery` and `/about`, only `ArriveAt`, which goes to that scene.
+- Links to a detail view need `scroll={false}` and `data-opens`. Without `data-opens` the view does not know that Back
+  closes it.
+- A detail view that changes in place (songs, pictures) has its `Sheet` in a layout above the dynamic segment. A layout
+  inside it would close and open the dialog on every change.
+- Content is data in `src/lib/`: `songs.ts`, `media.ts`, `press.ts` (gigs and reviews), `band.ts`, `scenes.ts`. Only add
+  gigs and reviews confirmed to be genuine and about this band.
+- About is always the last scene.
 
-## Navigation
+## Motion
 
-- The URL hash is the source of truth for the current section on the home page. `src/contexts/README.md` describes it.
-- Section ids are typed and listed in `src/lib/types.ts` (`SectionId`, `SECTIONS`). `src/components/Section.tsx` keeps
-  a second ordering, `SECTION_ORDER`, which does not agree with it (it has no `home` key). Check both.
+- `src/styles/site.css` is a plain page first. All scroll-driven motion is in one block near the end, behind
+  `prefers-reduced-motion`, a minimum height and `@supports`.
+- A pinned scene is cut off at the screen height, so its content must fit above the bar at 390x664. A browser test
+  checks this.
 
 ## Cookie consent
 
 - Third-party scripts that set cookies wait for consent: analytics for Google Analytics, marketing for Bandsintown.
-  The loaders are in `src/components/cookie/`. `/live-shows` is an existing exception that loads the Bandsintown
-  script directly; do not copy it.
+  The loaders are in `src/components/cookie/`.
 - The stored consent shape is versioned (`CONSENT_VERSION` in `src/lib/types.ts`). `e2e/global-setup.ts` writes it by
   hand, so change them together.
 
