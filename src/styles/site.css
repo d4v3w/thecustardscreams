@@ -1215,7 +1215,7 @@
       animation-timeline: --scene, --scene;
       animation-range:
         entry 30% entry 98%,
-        contain 26% contain 72%;
+        contain 55% contain 100%;
     }
 
     .tcs-rise {
@@ -1226,10 +1226,15 @@
       animation-timeline: --scene, --scene;
       animation-range:
         entry calc(45% + var(--late)) entry calc(76% + var(--late)),
-        contain calc(28% + var(--late)) contain calc(60% + var(--late));
+        contain calc(40% + var(--late)) contain calc(75% + var(--late));
     }
 
-    /* Leaving: the stage falls back into the dark as the next one covers it. */
+    /*
+     * Leaving: the stage falls back into the dark as the next one covers it.
+     * Scrolling back up plays this in reverse, so everything that leaves (here,
+     * the title and the rise blocks) goes late: the scene being returned to
+     * must be readable as soon as it is uncovered, not an empty black screen.
+     */
     .tcs-scene[data-pinned] > .tcs-stage::after {
       content: "";
       position: absolute;
@@ -1239,7 +1244,7 @@
       pointer-events: none;
       animation: tcs-dark linear forwards;
       animation-timeline: --scene;
-      animation-range: contain 40% contain 100%;
+      animation-range: contain 55% contain 100%;
     }
 
     .tcs-far > img {
@@ -1256,7 +1261,7 @@
       animation-timeline: auto, --scene;
       animation-range:
         normal,
-        contain 26% contain 72%;
+        contain 55% contain 100%;
     }
 
     #home .tcs-rise {
@@ -1267,7 +1272,7 @@
       animation-timeline: auto, --scene;
       animation-range:
         normal,
-        contain calc(28% + var(--late)) contain calc(60% + var(--late));
+        contain calc(40% + var(--late)) contain calc(75% + var(--late));
     }
 
     .tcs-logo {
@@ -1376,7 +1381,7 @@
 }
 @keyframes tcs-dark {
   to {
-    opacity: 0.85;
+    opacity: 0.6;
   }
 }
 @keyframes tcs-logo-out {
