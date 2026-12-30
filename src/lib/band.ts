@@ -44,7 +44,7 @@ export const profiles = [
 
 export const members = [
   ["Ali", "Vocals, Guitar"],
-  ["Dave", "Drums, Guitar Overdubs"],
+  ["Dave", "Drums"],
   ["Neil", "Bass, Backing Vocals"],
   ["Steve", "Guitar"],
 ] as const;
