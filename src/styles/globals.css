@@ -24,6 +24,11 @@ html {
   overflow: hidden;
 }
 
+/* Height of the fixed bottom nav, with a few pixels to spare. */
+:root {
+  --bottom-bar: 6rem;
+}
+
 /*
  * Body is the scroll container with scroll-snap.
  * scroll-snap-type is "proximity", not "mandatory": at narrow viewport
@@ -49,6 +54,11 @@ body {
   overflow-y: scroll;
   overflow-x: hidden;
   scroll-snap-type: y proximity;
+  /*
+   * The area above the bar: focused controls are scrolled into it, and snap
+   * positions are measured against it.
+   */
+  scroll-padding-bottom: var(--bottom-bar);
   -webkit-overflow-scrolling: touch; /* iOS smooth scrolling */
 }
 
@@ -66,10 +76,14 @@ body {
  * likely to trigger. 100dvh is listed second so it overrides 100vh in
  * browsers that support it (current mobile Safari/Chrome do); older
  * browsers keep the 100vh fallback.
+ *
+ * The bar's height is taken off, so a section that fits is exactly as tall as
+ * the area above the bar. A taller one would have a second resting point, the
+ * height of the bar below its top.
  */
 section[data-section-id] {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--bottom-bar));
+  min-height: calc(100dvh - var(--bottom-bar));
   scroll-snap-align: start;
   scroll-snap-stop: normal;
   scroll-margin-top: 0;
@@ -89,17 +103,6 @@ section[data-section-id] {
  */
 body:has(section[data-section-id]) footer {
   scroll-snap-align: end;
-}
-
-/*
- * Keep the footer and focused controls clear of the fixed bottom nav. This is
- * scroll-margin on them, not scroll-padding on body: the padding made every
- * full-height section taller than its snap area, which left a second resting
- * point 80px below the top of each one.
- */
-footer,
-:where(a[href], button, input, select, textarea) {
-  scroll-margin-bottom: 6rem;
 }
 
 /* Fade-in animation for sections */

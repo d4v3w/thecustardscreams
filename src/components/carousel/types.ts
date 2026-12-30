@@ -6,6 +6,9 @@ export interface CarouselImage {
   alt: string;
   id?: string;
   caption?: string;
+  /** The file's own size, so that its space is kept while it loads. */
+  width?: number;
+  height?: number;
 }
 
 /**

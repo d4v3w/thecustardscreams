@@ -29,6 +29,8 @@ export default function ImageCarousel({
             <img
               src={image.src}
               alt={image.alt}
+              width={image.width}
+              height={image.height}
               className="h-full w-full max-w-full rounded-lg object-contain"
             />
           </button>

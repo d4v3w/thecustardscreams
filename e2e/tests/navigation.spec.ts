@@ -330,6 +330,118 @@ test.describe('Bottom bar taps and highlight (issue #151)', () => {
     await expect.poll(() => page.evaluate(() => document.body.scrollTop)).toBe(0);
   });
 
+  // The photos come from other hosts. Serve stand-ins of the same size, late,
+  // so that they arrive after the jump to the section, as on a slow connection.
+  async function delayPhotos(page: Page) {
+    await page.route(
+      (url) => url.hostname !== 'localhost',
+      async (route) => {
+        if (route.request().resourceType() !== 'image') return route.abort();
+        const [width, height] = route.request().url().includes('punkrockmag')
+          ? [1200, 628]
+          : [1447, 2048];
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.fulfill({
+          contentType: 'image/svg+xml',
+          body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`,
+        });
+      },
+    );
+  }
+
+  const imagesLoaded = (page: Page) =>
+    page.waitForFunction(() => [...document.images].every((image) => image.complete));
+
+  test('a link to About lands on it when photos arrive late', async ({ page }) => {
+    await delayPhotos(page);
+
+    await page.goto('/#about', { waitUntil: 'domcontentloaded' });
+    await imagesLoaded(page);
+    await page.waitForTimeout(1000);
+
+    expect(Math.abs(await topOf(page, 'about'))).toBeLessThan(30);
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`photos above About keep their space while loading at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await delayPhotos(page);
+      const aboutOffset = () =>
+        page.evaluate(
+          () => document.querySelector<HTMLElement>('[data-section-id="about"]')!.offsetTop,
+        );
+
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(500);
+      const before = await aboutOffset();
+      await imagesLoaded(page);
+
+      expect(await aboutOffset()).toBe(before);
+    });
+  }
+
+  test('About stays in place when something above it grows after the jump', async ({ page }) => {
+    await page.goto('/#about');
+    await imagesLoaded(page);
+    await page.waitForTimeout(1000);
+
+    // As a widget that loads late would.
+    await page.evaluate(() => {
+      const block = document.createElement('div');
+      block.style.height = '450px';
+      block.style.flexShrink = '0';
+      document.querySelector('[data-section-id="shows"]')!.append(block);
+    });
+    await page.waitForTimeout(1000);
+
+    expect(Math.abs(await topOf(page, 'about'))).toBeLessThan(30);
+  });
+
+  test('nothing on the first screen rests behind the bar', async ({ page }) => {
+    await page.goto('/');
+    await imagesLoaded(page);
+    await page.waitForTimeout(1000);
+
+    const barTop = (await page.locator('nav').last().boundingBox())!.y;
+    const lowest = await page.evaluate(() =>
+      Math.max(
+        ...[...document.querySelectorAll('#home a, #home button, #home img, #home blockquote')].map(
+          (el) => el.getBoundingClientRect().bottom,
+        ),
+      ),
+    );
+
+    expect(lowest).toBeLessThanOrEqual(barTop);
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 375, height: 667 },
+  ]) {
+    test(`Tab scrolls each control in Home clear of the bar at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await imagesLoaded(page);
+      await page.waitForTimeout(1000);
+
+      const barTop = (await page.locator('nav').last().boundingBox())!.y;
+      const controls = page.locator('#home').locator('a, button');
+      const count = await controls.count();
+      await controls.first().focus();
+
+      for (let i = 1; i < count; i++) {
+        await page.keyboard.press('Tab');
+        await expect(controls.nth(i)).toBeFocused();
+        await expect
+          .poll(() => controls.nth(i).evaluate((el) => el.getBoundingClientRect().bottom))
+          .toBeLessThanOrEqual(barTop);
+      }
+    });
+  }
+
   test('the bar does not cover the end of the footer', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(1000);
