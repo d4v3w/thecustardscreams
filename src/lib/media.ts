@@ -8,7 +8,7 @@
  * hosts itself, and leave out any date or venue that is not known.
  */
 import { LOGO } from "./band";
-import { formatDate } from "./press";
+import { formatDate, gigs, isDateAhead } from "./press";
 
 export interface MediaItem {
   id: string;
@@ -71,6 +71,32 @@ export function mediaCaption({ title, venue, place, date }: MediaItem): string {
   return [title, venue, place, date && formatDate(date)]
     .filter(Boolean)
     .join(", ");
+}
+
+export interface PastShow {
+  date: string;
+  name: string;
+  where?: string;
+}
+
+/**
+ * The latest show before today, from the gig list and the dated posters: a gig
+ * that has only just been is in the first and has no poster here yet.
+ */
+export function lastShow(now: Date): PastShow | undefined {
+  const listed = gigs.map(({ date, title, venue }) => ({
+    date,
+    name: title,
+    where: venue,
+  }));
+  const postered = media.flatMap(({ kind, date, venue, place }) =>
+    kind === "poster" && date && venue
+      ? [{ date, name: venue, where: place }]
+      : [],
+  );
+  return [...listed, ...postered]
+    .filter((show) => !isDateAhead(show.date, now))
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
 /** The file to show for an item. The listed logo is small, so use the large one. */
