@@ -150,9 +150,15 @@
     object-fit: cover;
   }
 
-  /* Beside the name instead of behind it, so it covers nobody's face. */
+  /* Below the name on a phone and beside it on a wide screen, so the name
+     covers nobody's face. */
+  inset-block-start: 36%;
+  mask-image: linear-gradient(transparent, #000 6%);
+
   @media (min-width: 60rem) {
+    inset-block-start: 0;
     inset-inline: 21% -5%;
+    mask-image: none;
   }
 
   & [data-part="bass"] img {
@@ -173,7 +179,7 @@
   position: absolute;
   inset-block-start: clamp(1.25rem, 4svh, 4rem);
   inset-inline-end: var(--edge);
-  inline-size: clamp(6rem, 24vw, 22rem);
+  inline-size: clamp(6rem, 13.5vw, 14rem);
   block-size: auto;
   border-radius: 50%;
   box-shadow: 0 1rem 3rem #000;
@@ -325,6 +331,11 @@
   display: flex;
   gap: 0.5rem;
 
+  /* A finger swipes the row; the buttons are for a mouse and a keyboard. */
+  @media (hover: none) and (pointer: coarse) {
+    display: none;
+  }
+
   & button {
     inline-size: 2.75rem;
     block-size: 2.75rem;
@@ -388,7 +399,7 @@
     inline-size: calc(var(--tall) * 0.8);
     block-size: var(--tall);
     padding: 1rem;
-    font: 400 clamp(2.75rem, 2rem + 2.5vw, 4.25rem) / 0.85 var(--display);
+    font: 400 clamp(2.75rem, 2rem + 2vw, 3.6rem) / 0.85 var(--display);
     text-transform: uppercase;
     text-decoration: none;
   }
@@ -1071,7 +1082,7 @@
  * Scroll-driven depth. rem in the height test follows the reader's own text
  * size, so large text falls back to the plain page instead of being cut off.
  */
-@media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+@media (prefers-reduced-motion: no-preference) and (min-height: 41rem) {
   @supports (animation-timeline: view()) and (animation-range: entry 0% exit 0%) {
     .tcs-scene {
       view-timeline: --scene block;
