@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Fragment } from "react";
 import type { BottomNavProps } from "~/lib/types";
 import { SECTIONS } from "~/lib/types";
 import NavItem from "./NavItem";
@@ -18,6 +20,7 @@ export default function BottomNav({
   const pathname = usePathname();
   const router = useRouter();
   const isHomePage = pathname === "/";
+  const isGallery = pathname === "/gallery";
 
   const handleNavigate = (sectionId: string) => {
     if (isHomePage) {
@@ -29,6 +32,28 @@ export default function BottomNav({
     }
   };
 
+  // A page of its own, not a home page section, so a link
+  const galleryLink = (
+    <Link
+      href="/gallery"
+      aria-label="Gallery page"
+      aria-current={isGallery ? "page" : undefined}
+      className={`flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-lg px-3 py-2 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-black ${
+        isGallery
+          ? "bg-amber-400 text-black"
+          : "bg-transparent text-white hover:bg-white/10"
+      }`}
+    >
+      <span
+        className={`icon-container relative block h-8 w-8 ${isGallery ? "active" : ""}`}
+        aria-hidden="true"
+      >
+        <span className="icon-gallery" />
+      </span>
+      <span className="text-xs font-bold">Gallery</span>
+    </Link>
+  );
+
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/95 backdrop-blur-sm"
@@ -39,15 +64,18 @@ export default function BottomNav({
         {SECTIONS.map((section) => {
           // Map section IDs to icon types
           const iconType = section.id === "home" ? "home" : section.id;
-          
+
           return (
-            <NavItem
-              key={section.id}
-              section={section}
-              isActive={activeSection === section.id}
-              onClick={() => handleNavigate(section.id)}
-              iconType={iconType as "home" | "music" | "shows" | "about"}
-            />
+            <Fragment key={section.id}>
+              {/* About is always the last item */}
+              {section.id === "about" && galleryLink}
+              <NavItem
+                section={section}
+                isActive={!isGallery && activeSection === section.id}
+                onClick={() => handleNavigate(section.id)}
+                iconType={iconType as "home" | "music" | "shows" | "about"}
+              />
+            </Fragment>
           );
         })}
       </div>

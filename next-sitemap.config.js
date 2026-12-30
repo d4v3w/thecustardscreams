@@ -5,6 +5,8 @@ const config = {
     siteUrl: 'https://www.thecustardscreams.com',
     generateRobotsTxt: true,
     generateIndexSitemap: false,
+    // Data for other sites, not a page
+    exclude: ['/media.json'],
     transform: (config, path) => {
         let lastmod = new Date().toISOString();
         try {

@@ -241,6 +241,27 @@
   background-color: #ff0000 !important;
 }
 
+/* Gallery Icon - a framed picture with a peak */
+.icon-gallery {
+  display: block;
+  position: absolute;
+  inset: 4px 2px;
+  border: 3px solid currentColor;
+}
+
+.icon-gallery::after {
+  content: '';
+  position: absolute;
+  inset: 30% 2px 2px;
+  background-color: currentColor;
+  clip-path: polygon(0 100%, 35% 20%, 55% 60%, 72% 0, 100% 100%);
+}
+
+.icon-container.active .icon-gallery,
+.icon-container.active .icon-gallery::after {
+  color: #ff0000;
+}
+
 /* Focus State for All Icons */
 .icon-container:focus-within {
   outline: 2px solid #ff0000;

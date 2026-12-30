@@ -349,8 +349,14 @@ test.describe('Bottom bar taps and highlight (issue #151)', () => {
     );
   }
 
+  // Lazy images off screen would never load by themselves, so ask for them all.
   const imagesLoaded = (page: Page) =>
-    page.waitForFunction(() => [...document.images].every((image) => image.complete));
+    page.waitForFunction(() =>
+      [...document.images].every((image) => {
+        image.loading = 'eager';
+        return image.complete;
+      }),
+    );
 
   test('a link to About lands on it when photos arrive late', async ({ page }) => {
     await delayPhotos(page);
