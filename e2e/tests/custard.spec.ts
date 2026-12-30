@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
  * The custard between scenes. A test browser draws in software, which the site
  * rightly refuses, so the tests of the GPU's custard take that caveat away and
  * give the frames an even clock. The draws are counted and not carried out, as
- * software takes about a second for each: how it looks and how fast it is are
- * not tested.
+ * software takes about a second for each, except the few a test reads back to
+ * see where the custard is. How it looks and how fast it is are not tested.
  */
 
 const glug = (page: Page) => page.locator('canvas.tcs-glug');
@@ -34,12 +34,43 @@ const allowSoftwareGpu = (page: Page, frame = 16) =>
       return name === 'WEBGL_debug_renderer_info' ? null : extension.call(this, name);
     } as typeof extension;
 
-    WebGL2RenderingContext.prototype.drawArrays = () => {
-      (window as { draws?: number }).draws = ((window as { draws?: number }).draws ?? 0) + 1;
+    const draw = WebGL2RenderingContext.prototype.drawArrays;
+    WebGL2RenderingContext.prototype.drawArrays = function (this: WebGL2RenderingContext, ...args) {
+      const seen = window as Seen;
+      seen.draws = (seen.draws ?? 0) + 1;
+      if (!seen.look) return;
+      // Asked to look: carry this one out and read it back before it is gone.
+      draw.apply(this, args);
+      seen.look(this);
+      seen.look = undefined;
     };
   }, frame);
 
-const draws = (page: Page) => page.evaluate(() => (window as { draws?: number }).draws ?? 0);
+type Seen = Window & { draws?: number; look?: (gl: WebGL2RenderingContext) => void };
+
+const draws = (page: Page) => page.evaluate(() => (window as Seen).draws ?? 0);
+
+/** Carries out one draw and counts the custard's pixels over an element. */
+const custardOver = (page: Page, selector: string) =>
+  page.evaluate(
+    (selector) =>
+      new Promise<number>((done) => {
+        (window as Seen).look = (gl) => {
+          const canvas = gl.canvas as HTMLCanvasElement;
+          const all = canvas.getBoundingClientRect();
+          const one = document.querySelector(selector)!.getBoundingClientRect();
+          const scale = canvas.width / all.width;
+          const wide = Math.round(one.width * scale);
+          const tall = Math.round(one.height * scale);
+          const pixels = new Uint8Array(wide * tall * 4);
+          const x = Math.round((one.left - all.left) * scale);
+          const y = canvas.height - Math.round((one.bottom - all.top) * scale);
+          gl.readPixels(x, y, wide, tall, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          done(pixels.filter((value, i) => i % 4 === 3 && value > 0).length);
+        };
+      }),
+    selector,
+  );
 
 /** True when nothing at all is drawn for half a second. */
 const still = async (page: Page) => {
@@ -90,6 +121,22 @@ test.describe('drawn by the GPU', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }
+
+  test('clears the heading once landed on a phone on its side', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/');
+    await expect.poll(() => draws(page)).toBeGreaterThan(20);
+
+    // Half way in it is there to be seen, so the look below can see it.
+    await scrollTo(page, 'shows', -0.5);
+    await expect(page.locator('#shows > canvas.tcs-glug')).toHaveCount(1);
+    expect(await custardOver(page, '#shows > canvas.tcs-glug')).toBeGreaterThan(0);
+
+    await scrollTo(page, 'shows');
+    const landed = await draws(page);
+    await expect.poll(() => draws(page)).toBeGreaterThan(landed + 90);
+    expect(await custardOver(page, '#shows .tcs-title')).toBe(0);
+  });
 
   test('draws nothing once scrolled past, in a hidden tab or behind a detail view', async ({ page }) => {
     await page.goto('/');

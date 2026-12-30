@@ -256,7 +256,6 @@ export function pour(
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uniform.size, width, height);
     gl.uniform1f(uniform.px, sharp);
-    gl.uniform1f(uniform.up, up);
     gl.uniform1f(uniform.k, k);
   };
 
@@ -346,7 +345,13 @@ export function pour(
     for (const drop of splashes) if (drops.length < DROPS) drops.push(drop);
   };
 
-  const draw = (top: number) => {
+  const draw = (top: number, risen: number) => {
+    // Read now: the address bar coming and going does not measure again.
+    const view = innerHeight;
+    // A phone on its side has no room under the seam for both the custard and
+    // the heading, so the whole shape leaves over the top as the scene lands.
+    const lift = width > view && view < 500 ? 48 * k * ramp(0.74, 1, risen) : 0;
+    gl.uniform1f(uniform.up, up - lift);
     drips.forEach((drip, i) => {
       dripData.set([drip.x, drip.y, drip.half, drip.ball], i * 4);
       ballData.set([drip.sway, 1 / Math.sqrt(drip.tall), drip.tall], i * 3);
@@ -378,7 +383,7 @@ export function pour(
     gl.scissor(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const from = clamp(up - top, 0, height);
-    const to = clamp(up - top + screen, 0, height);
+    const to = clamp(up - top + view, 0, height);
     gl.scissor(0, Math.floor((height - to) * sharp), canvas.width, Math.ceil((to - from) * sharp));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -386,7 +391,7 @@ export function pour(
   /**
    * Fewer pixels while frames come late and fewer pixels help. If they do not,
    * the pixels were not the reason (a phone saving power draws 30 a second), so
-   * go back to sharp, or to option 1 when frames are too slow to look at.
+   * go back to sharp, or to the CSS custard when frames are too slow to look at.
    */
   const keepUp = (gap: number) => {
     if (settled) return false;
@@ -472,7 +477,7 @@ export function pour(
     // Whole steps only, so the bounce is the same at 60 and 120 frames a second.
     spare += dt;
     for (; spare >= 1 / 120; spare -= 1 / 120) step(1 / 120, risen, floor);
-    draw(top);
+    draw(top, risen);
     wake();
   };
 
