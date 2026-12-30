@@ -46,6 +46,12 @@ global.IntersectionObserver = jest.fn().mockImplementation(() => ({
   takeRecords: () => [],
 })) as any;
 
+// jsdom has scrollend. These tests cover the path for browsers without it,
+// where 100ms without a scroll event means the scroll has finished.
+beforeAll(() => {
+  delete (window as { onscrollend?: unknown }).onscrollend;
+});
+
 describe("NavigationContext - Rapid Navigation Clicks", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -94,9 +100,9 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll events for first navigation
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 
@@ -118,9 +124,9 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll events for second navigation
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 
@@ -142,9 +148,9 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll events for third navigation
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 
@@ -203,9 +209,9 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll events
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 
@@ -254,7 +260,7 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll starting
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 
@@ -268,9 +274,9 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll events for second navigation
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 
@@ -334,9 +340,9 @@ describe("NavigationContext - Rapid Navigation Clicks", () => {
 
       // Simulate scroll events for second navigation
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(100);
       });
 

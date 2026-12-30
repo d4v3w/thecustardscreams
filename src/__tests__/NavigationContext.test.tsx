@@ -61,6 +61,12 @@ global.IntersectionObserver = jest.fn().mockImplementation((_callback) => ({
   takeRecords: () => [],
 })) as any;
 
+// jsdom has scrollend. These tests cover the path for browsers without it,
+// where 100ms without a scroll event means the scroll has finished.
+beforeAll(() => {
+  delete (window as { onscrollend?: unknown }).onscrollend;
+});
+
 describe("NavigationContext Integration", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -406,9 +412,9 @@ describe("NavigationContext Integration", () => {
 
       // Simulate scroll events during animation
       act(() => {
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
-        window.dispatchEvent(new Event("scroll"));
+        document.body.dispatchEvent(new Event("scroll"));
         jest.advanceTimersByTime(50);
       });
 

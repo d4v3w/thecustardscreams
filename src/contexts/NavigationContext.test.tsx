@@ -38,6 +38,12 @@ mockUseHashSync.mockImplementation(({ onHashChange }: { onHashChange?: (section:
   };
 });
 
+// jsdom has scrollend. These tests cover the path for browsers without it,
+// where 100ms without a scroll event means the scroll has finished.
+beforeAll(() => {
+  delete (window as { onscrollend?: unknown }).onscrollend;
+});
+
 describe("NavigationContext - Programmatic Scroll Flag Management", () => {
   it("should provide isProgrammaticScroll function", () => {
     const { result } = renderHook(() => useNavigation(), {
@@ -104,8 +110,8 @@ describe("NavigationContext - Scroll Completion Detection", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     // Clear any existing event listeners
-    window.removeEventListener = jest.fn();
-    window.addEventListener = jest.fn();
+    document.body.removeEventListener = jest.fn();
+    document.body.addEventListener = jest.fn();
   });
 
   afterEach(() => {
@@ -139,7 +145,7 @@ describe("NavigationContext - Scroll Completion Detection", () => {
     expect(result.current.isProgrammaticScroll()).toBe(true);
 
     // Get the scroll event handler that was registered
-    const addEventListenerCalls = (window.addEventListener as jest.Mock).mock.calls;
+    const addEventListenerCalls = (document.body.addEventListener as jest.Mock).mock.calls;
     const scrollListenerCall = addEventListenerCalls.find(
       (call) => call[0] === "scroll"
     );
@@ -163,7 +169,7 @@ describe("NavigationContext - Scroll Completion Detection", () => {
     expect(result.current.isProgrammaticScroll()).toBe(false);
 
     // Verify scroll listener was removed
-    expect(window.removeEventListener).toHaveBeenCalledWith("scroll", handleScroll);
+    expect(document.body.removeEventListener).toHaveBeenCalledWith("scroll", handleScroll);
   });
 
   it("should clear programmatic scroll flag with fallback timeout when no scroll events fire", () => {
@@ -201,10 +207,34 @@ describe("NavigationContext - Scroll Completion Detection", () => {
     expect(result.current.isProgrammaticScroll()).toBe(false);
 
     // Verify scroll listener was removed
-    const removeEventListenerCalls = (window.removeEventListener as jest.Mock).mock.calls;
+    const removeEventListenerCalls = (document.body.removeEventListener as jest.Mock).mock.calls;
     const scrollListenerRemoved = removeEventListenerCalls.some(
       (call) => call[0] === "scroll"
     );
     expect(scrollListenerRemoved).toBe(true);
+  });
+
+  it("should wait for scrollend, not a gap between scroll events, where the browser has it", () => {
+    Object.defineProperty(window, "onscrollend", { value: null, configurable: true });
+    let setProgrammaticScroll: ((value: boolean) => void) | undefined;
+    mockUseHashSync.mockImplementation((options: { setProgrammaticScroll: (value: boolean) => void }) => {
+      setProgrammaticScroll = options.setProgrammaticScroll;
+      return { currentSection: "home" as SectionId, updateHash: jest.fn() };
+    });
+    const { result } = renderHook(() => useNavigation(), { wrapper: NavigationProvider });
+
+    setProgrammaticScroll!(true);
+    const calls = (document.body.addEventListener as jest.Mock).mock.calls;
+    expect(calls.some((call) => call[0] === "scroll")).toBe(false);
+
+    // A slow frame: well over 100ms with nothing, and the scroll still running
+    jest.advanceTimersByTime(500);
+    expect(result.current.isProgrammaticScroll()).toBe(true);
+
+    const finish = calls.find((call) => call[0] === "scrollend")![1] as () => void;
+    finish();
+    expect(result.current.isProgrammaticScroll()).toBe(false);
+
+    delete (window as { onscrollend?: unknown }).onscrollend;
   });
 });

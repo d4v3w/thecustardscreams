@@ -93,7 +93,8 @@ export function useHashSync(options: UseHashSyncOptions): UseHashSyncReturn {
 
     // Nothing to do if the section is already exactly in place. Only trusted
     // when idle: an earlier scroll may be about to move the page away.
-    if (!isProgrammaticScroll() && Math.abs(ref.current.getBoundingClientRect().top) < 1) {
+    const rect = ref.current.getBoundingClientRect();
+    if (!isProgrammaticScroll() && rect.height > 0 && Math.abs(rect.top) < 1) {
       return;
     }
 
