@@ -248,7 +248,7 @@
   margin-inline: -0.5rem;
 }
 
-.tcs .tcs-ticket {
+:is(.tcs, .tcs-sheet) .tcs-ticket {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.1rem 1rem;
@@ -301,6 +301,60 @@
     outline: 3px solid #000;
     outline-offset: -7px;
     box-shadow: none;
+  }
+
+  /* A show that has been: paper, not the amber of one still to buy, and no
+     stub to tear off, so that its lines fit a short phone. */
+  &[data-past] {
+    grid-template-columns: 1fr;
+    background: var(--paper);
+    mask: none;
+  }
+}
+
+/* ---------- Bandsintown widget ---------- */
+
+/*
+ * Colours and font are the widget's own data attributes
+ * (BandsintownWidget.tsx). These rules add only what it has no option for: the
+ * display type and cut corners of the site's buttons. The two classes in front
+ * outrank the styles the widget injects.
+ */
+.tcs-sheet .bit-widget {
+  & :is(.bit-offers, .bit-rsvp, .bit-follow-section-cta, .bit-play-my-city-cta,
+      .bit-upcoming-events-show-all-button, .bit-past-events-show-all-button) {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    clip-path: polygon(0 6%, 98% 0, 100% 92%, 2% 100%);
+
+    /* The clipped corners would cut an outline off, so draw focus inside. */
+    &:focus-visible {
+      outline: 3px solid #000;
+      outline-offset: -7px;
+      box-shadow: none;
+    }
+  }
+
+  /* No option sets these two: the widget paints them grey. */
+  & :is(.bit-upcoming-events-show-all-button, .bit-past-events-show-all-button) {
+    background: var(--amber);
+    color: #000;
+  }
+
+  & :is(.bit-event-list-title, .bit-no-dates-title) {
+    font-family: var(--display);
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  /* The display type is narrow: the Upcoming and Past tabs need the size. */
+  & .bit-nav-bar * {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    color: var(--amber);
   }
 }
 
@@ -1368,8 +1422,9 @@
 
 @media (forced-colors: active) {
   .tcs .tcs-button,
-  .tcs .tcs-ticket,
+  :is(.tcs, .tcs-sheet) .tcs-ticket,
   .tcs .tcs-cover,
+  .tcs-sheet .bit-widget :is(.bit-offers, .bit-rsvp, .bit-follow-section-cta, .bit-play-my-city-cta),
   .tcs-nav [aria-current] {
     border: 2px solid LinkText;
     clip-path: none;

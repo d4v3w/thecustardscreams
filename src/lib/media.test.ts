@@ -2,7 +2,13 @@
  * @jest-environment node
  */
 import { GET } from "~/app/media.json/route";
-import { media, mediaCaption, newestFirst, type MediaItem } from "./media";
+import {
+  lastShow,
+  media,
+  mediaCaption,
+  newestFirst,
+  type MediaItem,
+} from "./media";
 
 const item = (id: string, date?: string): MediaItem => ({
   id,
@@ -37,6 +43,27 @@ describe("media list", () => {
       expect(new URL(src).hostname.endsWith(".ufs.sh")).toBe(true);
       expect(alt).not.toBe("");
     }
+  });
+});
+
+describe("lastShow", () => {
+  const on = (day: string) => lastShow(new Date(`${day}T12:00:00Z`));
+
+  it("takes a listed gig over an older poster", () => {
+    expect(on("2026-12-30")?.date).toBe("2026-09-05");
+  });
+
+  it("falls back to the posters before the first listed gig", () => {
+    expect(on("2026-06-01")).toEqual({
+      date: "2025-11-21",
+      name: "Freaks and Geeks",
+      where: "Stratford, London",
+    });
+  });
+
+  it("does not count today's show, and can have none", () => {
+    expect(on("2025-11-21")?.date).toBe("2025-05-31");
+    expect(on("2025-05-31")).toBeUndefined();
   });
 });
 
