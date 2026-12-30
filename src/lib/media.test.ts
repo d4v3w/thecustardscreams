@@ -53,8 +53,35 @@ describe("poster sizes", () => {
 describe("/media.json", () => {
   it("serves the same list, newest first", async () => {
     const response = GET();
+    const { items } = (await response.json()) as { items: MediaItem[] };
 
     expect(response.headers.get("content-type")).toContain("application/json");
-    expect(await response.json()).toEqual({ items: newestFirst(media) });
+    expect(items.map(({ id }) => id)).toEqual(
+      newestFirst(media).map(({ id }) => id),
+    );
+  });
+
+  it("publishes these fields and no others", async () => {
+    const published = [
+      "id",
+      "kind",
+      "src",
+      "alt",
+      "title",
+      "date",
+      "venue",
+      "place",
+    ] as const;
+    const { items } = (await GET().json()) as { items: MediaItem[] };
+
+    expect(items).toStrictEqual(
+      newestFirst(media).map((item) =>
+        Object.fromEntries(
+          published
+            .filter((field) => item[field] !== undefined)
+            .map((field) => [field, item[field]]),
+        ),
+      ),
+    );
   });
 });

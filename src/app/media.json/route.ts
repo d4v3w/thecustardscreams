@@ -4,5 +4,9 @@ import { media, newestFirst } from "~/lib/media";
 export const dynamic = "force-static";
 
 export function GET() {
-  return Response.json({ items: newestFirst(media) });
+  // Other sites read this file. The picture sizes are for our own pages only.
+  const items = newestFirst(media).map(
+    ({ width: _width, height: _height, ...item }) => item,
+  );
+  return Response.json({ items });
 }
