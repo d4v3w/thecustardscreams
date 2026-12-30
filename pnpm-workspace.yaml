@@ -1,6 +1,15 @@
-onlyBuiltDependencies:
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
+  # Its native watcher ships prebuilt; pnpm 10 did not run its script either
+  '@parcel/watcher': false
+
+publicHoistPattern:
+  - '*eslint*'
+  - '*prettier*'
+
+# Runs `postbuild` (next-sitemap) after `pnpm build`
+enablePrePostScripts: true
 
 packageExtensions:
   antd:
