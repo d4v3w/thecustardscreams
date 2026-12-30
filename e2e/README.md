@@ -230,6 +230,7 @@ pnpm test:e2e --grep "navigation"
 ## Test Organization
 
 - `tests/site.spec.ts`: the scenes, the detail views and their addresses, the cookie choice and `/media.json`
+- `tests/custard.spec.ts`: the custard between scenes: what draws it, when it draws and when the page stays still
 - `global-setup.ts`: stores a cookie choice, so that the banner is not over every test
 
 ## Best Practices

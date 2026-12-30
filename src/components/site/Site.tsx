@@ -7,9 +7,10 @@ import { media, newestFirst, pictureOf } from "~/lib/media";
 import { formatDate } from "~/lib/press";
 import { EP_PATH, songs } from "~/lib/songs";
 import { BottomBar } from "./BottomBar";
+import { Custard } from "./custard/Custard";
 import { NextGig } from "./NextGig";
 import { Row } from "./Row";
-import { Custard, Scene } from "./Scene";
+import { Scene } from "./Scene";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -209,6 +210,7 @@ export function Site() {
         <About />
       </main>
 
+      <Custard />
       <BottomBar />
     </div>
   );
@@ -218,7 +220,6 @@ export function Site() {
 function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="tcs-scene">
-      <Custard />
       <div className="tcs-front">
         <h2 id="about-title" className="tcs-title">
           About

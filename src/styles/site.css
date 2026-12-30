@@ -190,20 +190,32 @@
   box-shadow: 0 1rem 3rem #000;
 }
 
-/* Only ever seen while a scene is on its way in, in front of its heading. */
-.tcs-custard {
-  display: none;
+/* ---------- Custard ---------- */
+
+/*
+ * Custard runs off the top of a scene as it arrives: Custard.tsx adds it, and
+ * only with motion allowed and scroll-driven animation supported. It does not
+ * wait for the height the pinned scenes need: a short phone gets it too.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% exit 0%) {
+    .tcs-scene {
+      view-timeline: --scene block;
+    }
+  }
+}
+
+/* The GPU's canvas is a child of the arriving scene, so the browser scrolls it
+   with the scene and the script only ever redraws its shape. */
+.tcs-glug {
+  --up: 16lvh; /* room above the seam for the swells */
   position: absolute;
-  z-index: 1;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-start: calc(-1 * var(--up));
+  inline-size: 100%;
+  block-size: calc(var(--up) + 100lvh);
   pointer-events: none;
-  inset-block-start: 0;
-  inset-inline-start: 50%;
-  inline-size: max(100%, 64rem);
-  max-inline-size: none;
-  block-size: 34svh;
-  translate: -50% 0;
-  transform-origin: 50% 0;
-  fill: var(--amber);
 }
 
 /* ---------- Controls ---------- */
@@ -1166,10 +1178,6 @@
  */
 @media (prefers-reduced-motion: no-preference) and (min-height: 41rem) {
   @supports (animation-timeline: view()) and (animation-range: entry 0% exit 0%) {
-    .tcs-scene {
-      view-timeline: --scene block;
-    }
-
     /*
      * A pinned scene lasts 2.3 screens: 1 arriving, 0.3 held still, 1 being
      * covered by the next, which is pulled up to overlap it. lvh, so the phone's
@@ -1198,13 +1206,6 @@
       animation: tcs-far-in linear both;
       animation-timeline: --scene;
       animation-range: entry 0% entry 100%;
-    }
-
-    .tcs-scene + .tcs-scene .tcs-custard {
-      display: block;
-      animation: tcs-drip linear both;
-      animation-timeline: --scene;
-      animation-range: entry 35% entry 100%;
     }
 
     /* Heading: comes in far too big, lands in its place, then swells and goes. */
@@ -1344,11 +1345,6 @@
     scale: 1.3;
   }
 }
-@keyframes tcs-drip {
-  to {
-    scale: 1 0;
-  }
-}
 @keyframes tcs-title-in {
   from {
     opacity: 0;
@@ -1423,6 +1419,274 @@
     opacity: 0.65;
     transform: perspective(50rem) rotateY(28deg) scale(0.93);
   }
+}
+
+/* ---------- Custard: the CSS and SVG fall back ---------- */
+
+.rub {
+  --u: calc(max(100vw, 64rem) / 1200);
+  --ink: #2b0d00;
+  --amber: #fbbf24;
+  --shade: #e38b06;
+  --light: #fff6d5;
+  --line: calc(6 * var(--u));
+
+  --seam: calc(120 * var(--u));
+
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(-1 * var(--seam));
+  inset-inline-start: 50%;
+  inline-size: calc(1200 * var(--u));
+  block-size: calc(var(--seam) + 100lvh);
+  margin-inline-start: calc(-600 * var(--u));
+  pointer-events: none;
+  /* A box with room for everything in it, so that the browser can skip the
+     drawing and the animations of every seam that is off the screen. */
+  content-visibility: auto;
+  /* Snaps back over the top as the scene lands, so that at rest nothing is left
+     lying over the heading. */
+  animation: rub-away ease-in both;
+  animation-timeline: --scene;
+  animation-range: entry 80% entry 98%;
+
+  & * {
+    position: absolute;
+  }
+}
+
+.rub-lip {
+  inset-block-start: calc(var(--seam) - 70 * var(--u));
+  inset-inline-start: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: calc(140 * var(--u));
+  overflow: visible;
+  /* The feet, so that the stems stay joined on while the swells stretch. */
+  transform-origin: 50% calc(130 / 140 * 100%);
+  animation: rub-swell linear both;
+  animation-timeline: --scene;
+  animation-range: entry 0% entry 100%;
+}
+
+.rub-body {
+  fill: var(--amber);
+}
+.rub-shade {
+  fill: var(--shade);
+}
+.rub-ink {
+  fill: var(--ink);
+}
+.rub-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.rub-shine {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.rub-drip {
+  inset-block-start: calc(var(--seam) + 58 * var(--u));
+  inset-inline-start: calc(var(--x) * var(--u));
+  transform-origin: 0 0;
+  animation: rub-bob 1.1s ease-in-out var(--beat) infinite alternate;
+}
+
+/* The lip is wider than a phone: leave out the drips past its edges. */
+@media (width < 34rem) {
+  .rub-drip:is(:nth-child(-n + 3), :nth-child(n + 11)) {
+    display: none;
+  }
+}
+
+.rub-stem {
+  --half: calc(var(--w) * var(--u) + var(--line) / 2);
+  inset-inline-start: calc(-1 * var(--half));
+  inline-size: calc(2 * var(--half));
+  max-inline-size: none;
+  block-size: calc(var(--length) * var(--u) + 2px);
+  transform-origin: 50% 0;
+  animation: rub-stem linear both;
+  animation-timeline: --scene;
+  animation-range: entry calc(4% + var(--late)) entry 100%;
+}
+
+.rub-end {
+  animation: rub-end linear both;
+  animation-timeline: --scene;
+  animation-range: entry calc(4% + var(--late)) entry 100%;
+}
+
+.rub-ball,
+.rub-drop {
+  --half: calc(var(--r) * var(--u) + var(--line) / 2);
+  box-sizing: border-box;
+  inline-size: calc(2 * var(--half));
+  block-size: calc(2 * var(--half));
+  inset-inline-start: calc(-1 * var(--half));
+  inset-block-start: calc(var(--sit) * var(--u) - var(--half));
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse 13% 20% at 27% 52%,
+      var(--light) 96%,
+      transparent
+    ),
+    radial-gradient(circle at 34% 28%, var(--amber) 64%, var(--shade) 65%);
+}
+
+.rub-ball {
+  transform-origin: 50% 25%;
+  animation: rub-ball linear both;
+  animation-timeline: --scene;
+  animation-range: entry calc(4% + var(--late)) entry 100%;
+}
+
+.rub-drop {
+  animation: rub-drop 2.4s var(--beat) infinite;
+}
+
+@keyframes rub-away {
+  to {
+    translate: 0 calc(-200 * var(--u));
+    visibility: hidden;
+  }
+}
+@keyframes rub-swell {
+  0% {
+    transform: scaleY(0.5);
+  }
+  35% {
+    transform: scaleY(1.7);
+  }
+  55% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(1.3);
+  }
+  100% {
+    transform: scaleY(0.9);
+  }
+}
+
+/* The stem's scale and the end's travel share offsets and values, which is
+   what keeps the ball on the stem. Down, past it, back, settle, wind up, gone. */
+@keyframes rub-stem {
+  0% {
+    transform: scaleY(0);
+  }
+  34% {
+    transform: scaleY(1.18);
+  }
+  46% {
+    transform: scaleY(0.82);
+  }
+  57% {
+    transform: scaleY(1.06);
+  }
+  66% {
+    transform: scaleY(1);
+  }
+  80% {
+    transform: scaleY(1.14);
+  }
+  100% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes rub-end {
+  0% {
+    transform: translateY(0);
+  }
+  34% {
+    transform: translateY(calc(1.18 * var(--length) * var(--u)));
+  }
+  46% {
+    transform: translateY(calc(0.82 * var(--length) * var(--u)));
+  }
+  57% {
+    transform: translateY(calc(1.06 * var(--length) * var(--u)));
+  }
+  66% {
+    transform: translateY(calc(1 * var(--length) * var(--u)));
+  }
+  80% {
+    transform: translateY(calc(1.14 * var(--length) * var(--u)));
+  }
+  100% {
+    transform: translateY(calc(0.12 * var(--length) * var(--u)));
+  }
+}
+@keyframes rub-ball {
+  0% {
+    transform: scale(0.8, 0.7);
+  }
+  22% {
+    transform: scale(0.86, 1.3);
+  }
+  34% {
+    transform: scale(1, 1);
+  }
+  46% {
+    transform: scale(1.24, 0.78);
+  }
+  57% {
+    transform: scale(0.94, 1.08);
+  }
+  66%,
+  80% {
+    transform: scale(1, 1);
+  }
+  92% {
+    transform: scale(0.86, 1.25);
+  }
+  100% {
+    transform: scale(1.1, 0.85);
+  }
+}
+
+/* On the clock, so the custard is alive while the page is still. */
+@keyframes rub-bob {
+  from {
+    transform: rotate(-0.9deg) scaleY(0.98);
+  }
+  to {
+    transform: rotate(0.9deg) scaleY(1.05);
+  }
+}
+@keyframes rub-drop {
+  0%,
+  30% {
+    transform: scale(0.5);
+    animation-timing-function: ease-out;
+  }
+  48% {
+    transform: translateY(18%) scale(0.72, 0.8);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  78% {
+    transform: translateY(70lvh) scale(0.46, 0.95);
+  }
+  78.01%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+/* Home is already there when the page opens: pour it on the clock. */
+#home .rub,
+#home .rub :is(.rub-lip, .rub-stem, .rub-end, .rub-ball) {
+  animation-duration: 1.8s;
+  animation-timeline: auto;
+  animation-range: normal;
 }
 
 @media (forced-colors: active) {

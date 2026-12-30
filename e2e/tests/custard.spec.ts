@@ -1,0 +1,206 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/*
+ * The custard between scenes. A test browser draws in software, which the site
+ * rightly refuses, so the tests of the GPU's custard take that caveat away and
+ * give the frames an even clock. The draws are counted and not carried out, as
+ * software takes about a second for each: how it looks and how fast it is are
+ * not tested.
+ */
+
+const glug = (page: Page) => page.locator('canvas.tcs-glug');
+const rubber = (page: Page) => page.locator('.rub');
+
+const allowSoftwareGpu = (page: Page, frame = 16) =>
+  page.addInitScript((frame) => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: object) {
+      return get.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
+    } as typeof get;
+
+    const next = window.requestAnimationFrame.bind(window);
+    let now = 0;
+    let last = -1;
+    window.requestAnimationFrame = (call) =>
+      next((real) => {
+        if (real !== last) now += frame;
+        last = real;
+        call(now);
+      });
+
+    const extension = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      // The renderer's name is how the site knows a software one.
+      return name === 'WEBGL_debug_renderer_info' ? null : extension.call(this, name);
+    } as typeof extension;
+
+    WebGL2RenderingContext.prototype.drawArrays = () => {
+      (window as { draws?: number }).draws = ((window as { draws?: number }).draws ?? 0) + 1;
+    };
+  }, frame);
+
+const draws = (page: Page) => page.evaluate(() => (window as { draws?: number }).draws ?? 0);
+
+/** True when nothing at all is drawn for half a second. */
+const still = async (page: Page) => {
+  const before = await draws(page);
+  await page.waitForTimeout(500);
+  return (await draws(page)) === before;
+};
+
+const scrollTo = (page: Page, id: string, past = 0) =>
+  page.evaluate(
+    ([id, past]) => {
+      const top = document.getElementById(id as string)!.getBoundingClientRect().top;
+      scrollBy({ top: top + (past as number) * innerHeight, behavior: 'instant' });
+    },
+    [id, past],
+  );
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/^https:\/\//, (route) => route.abort());
+});
+
+test.describe('drawn by the GPU', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'headless Firefox may have no WebGL 2');
+
+  test.beforeEach(async ({ page }) => {
+    await allowSoftwareGpu(page);
+  });
+
+  // The second is shorter than the pinned scenes need: a small phone.
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 375, height: 553 },
+    { width: 320, height: 700 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`pours over home and then each scene at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await expect(page.locator('#home > canvas.tcs-glug')).toHaveCount(1);
+      await expect.poll(() => draws(page)).toBeGreaterThan(20);
+
+      for (const id of ['shows', 'music', 'gallery', 'about']) {
+        await scrollTo(page, id, -0.5);
+        await expect(page.locator(`#${id} > canvas.tcs-glug`)).toHaveCount(1);
+      }
+      await expect(glug(page)).toHaveCount(1);
+      await expect(rubber(page)).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('draws nothing once scrolled past, in a hidden tab or behind a detail view', async ({ page }) => {
+    await page.goto('/');
+    await expect.poll(() => draws(page)).toBeGreaterThan(20);
+
+    await scrollTo(page, 'about', 0.6);
+    await expect.poll(() => still(page)).toBe(true);
+
+    await scrollTo(page, 'shows');
+    await expect.poll(() => still(page)).toBe(false);
+    const hidden = (value: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, value);
+    await hidden(true);
+    await expect.poll(() => still(page)).toBe(true);
+    await hidden(false);
+    await expect.poll(() => still(page)).toBe(false);
+
+    await page.locator('#shows a[href="/live-shows"]').click();
+    await expect(page.locator('dialog.tcs-sheet:modal')).toBeVisible();
+    await expect.poll(() => still(page)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => still(page)).toBe(false);
+  });
+
+  test('a lost GPU leaves the CSS custard', async ({ page }) => {
+    await page.goto('/');
+    await expect.poll(() => draws(page)).toBeGreaterThan(20);
+    await page.evaluate(() =>
+      document
+        .querySelector<HTMLCanvasElement>('canvas.tcs-glug')!
+        .getContext('webgl2')!
+        .getExtension('WEBGL_lose_context')!
+        .loseContext(),
+    );
+    await expect(glug(page)).toHaveCount(0);
+    await expect(rubber(page)).toHaveCount(5);
+  });
+});
+
+test('a software renderer is not asked to draw, whatever the browser says', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'this browser draws in software');
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: object) {
+      return get.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
+    } as typeof get;
+  });
+  await page.goto('/');
+  await expect(rubber(page)).toHaveCount(5);
+  await expect(glug(page)).toHaveCount(0);
+});
+
+test('hopeless frames are given up on at once', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'headless Firefox may have no WebGL 2');
+  await allowSoftwareGpu(page, 500);
+  await page.goto('/');
+  await expect(rubber(page)).toHaveCount(5);
+  expect(await draws(page)).toBeLessThan(10);
+});
+
+test('a GPU too slow even with fewer pixels leaves the CSS custard', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'headless Firefox may have no WebGL 2');
+  await allowSoftwareGpu(page, 60);
+  await page.goto('/');
+  await expect(rubber(page)).toHaveCount(5);
+  await expect(glug(page)).toHaveCount(0);
+});
+
+test('without WebGL 2 the custard is CSS and SVG, with no sideways scroll at 320px', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  await expect(rubber(page)).toHaveCount(5);
+  await expect(glug(page)).toHaveCount(0);
+  await scrollTo(page, 'shows', -0.5);
+  await expect(page.locator('#shows .rub-lip')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('less motion asked for gives the still page', async ({ page }) => {
+  await allowSoftwareGpu(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(glug(page)).toHaveCount(0);
+  await expect(rubber(page)).toHaveCount(0);
+});
+
+test('no scroll-driven animation gives the still page', async ({ page }) => {
+  await allowSoftwareGpu(page);
+  await page.addInitScript(() => {
+    CSS.supports = () => false;
+  });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(glug(page)).toHaveCount(0);
+  await expect(rubber(page)).toHaveCount(0);
+});
+
+test('About is still the last scene', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('main > section').evaluateAll((all) => all.map((one) => one.id))).toEqual([
+    'home',
+    'shows',
+    'music',
+    'gallery',
+    'about',
+  ]);
+});
