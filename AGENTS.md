@@ -32,6 +32,8 @@ Scripts are in `package.json`; only the traps are written here.
 
 - `src/styles/site.css` is a plain page first. All scroll-driven motion is in one block near the end, behind
   `prefers-reduced-motion`, a minimum height and `@supports`.
+- The custard between scenes is in `src/components/site/custard/`: WebGL 2 (`glug.ts`), else CSS and SVG
+  (`Rubber.tsx`). It needs motion and scroll-driven animation, but not the minimum height.
 - A pinned scene is cut off at the screen height, so its content must fit above the bar at 390x664. A browser test
   checks this.
 
