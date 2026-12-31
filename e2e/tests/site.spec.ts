@@ -82,6 +82,7 @@ for (const [path, id] of [
 for (const path of [
   '/live-shows',
   '/press',
+  '/hq',
   '/privacy-policy',
   '/music/video',
   EP,
@@ -165,4 +166,17 @@ test('publishes the media list as JSON other sites may read', async ({ request }
 
   const page = await request.get('/gallery');
   expect(page.headers()['access-control-allow-origin']).toBeUndefined();
+});
+
+test('Latest opens the Custard HQ pop-up, which links out to it', async ({ page }) => {
+  await page.goto('/');
+  const card = page.getByRole('link', { name: /Custard HQ/ });
+  await expect(card).not.toBeInViewport();
+  await expect(nav(page).getByRole('link', { name: /HQ/ })).toHaveCount(0);
+  await card.click();
+  await expect(detail(page)).toHaveAccessibleName('Custard HQ');
+  await expect(detail(page).getByRole('link', { name: 'Enter the factory' })).toHaveAttribute(
+    'href',
+    'https://hq.thecustardscreams.com',
+  );
 });
