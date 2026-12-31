@@ -263,7 +263,7 @@ test('no scroll-driven animation gives the still page', async ({ page }) => {
 
 test('About is still the last scene', async ({ page }) => {
   await page.goto('/');
-  expect(await page.locator('main > section').evaluateAll((all) => all.map((one) => one.id))).toEqual([
+  expect(await page.locator('main > .tcs-scene').evaluateAll((all) => all.map((one) => one.id))).toEqual([
     'home',
     'shows',
     'music',

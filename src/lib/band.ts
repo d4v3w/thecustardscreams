@@ -48,3 +48,5 @@ export const members = [
   ["Neil", "Bass, Backing Vocals"],
   ["Steve", "Guitar"],
 ] as const;
+
+export const HQ_URL = "https://hq.thecustardscreams.com";

@@ -136,6 +136,43 @@
   }
 }
 
+.tcs-latest {
+  position: relative;
+  box-sizing: border-box;
+  max-inline-size: 84rem;
+  margin-inline: auto;
+  padding: 2rem var(--edge);
+  background: #000;
+
+  & h2 {
+    margin: 0 0 0.5rem;
+    color: var(--amber);
+    font: 400 2rem/1 var(--display);
+    text-transform: uppercase;
+  }
+
+  /* Hero content: one to a screen, and wide. */
+  & li {
+    inline-size: min(36rem, 100%);
+  }
+
+  /* Outranks the narrow stub of the past shows. */
+  .tcs & .tcs-stub {
+    align-items: center;
+    inline-size: 100%;
+
+    & strong {
+      font-size: 2.25rem;
+    }
+
+    & img {
+      inline-size: 7.75rem;
+      object-fit: contain;
+      background: #000;
+    }
+  }
+}
+
 /* The band photo, cut into one leaning strip per player. */
 .tcs-slats {
   position: absolute;
@@ -230,7 +267,8 @@
   list-style: none;
 }
 
-.tcs .tcs-button {
+.tcs .tcs-button,
+.tcs-sheet .tcs-button {
   display: inline-flex;
   align-items: center;
   min-block-size: 3rem;
@@ -1197,7 +1235,8 @@
       pointer-events: auto;
     }
 
-    .tcs-scene + .tcs-scene {
+    .tcs-scene + .tcs-scene,
+    .tcs-latest {
       margin-block-start: -100lvh;
     }
 

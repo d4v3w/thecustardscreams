@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { CookieSettingsLink } from "~/components/cookie/CookieSettingsLink";
 import Socials from "~/components/Socials";
 import { BAND_PHOTO, LOGO, members, profiles, VIDEO } from "~/lib/band";
+import { latest } from "~/lib/latest";
 import { media, newestFirst, pictureOf } from "~/lib/media";
 import { formatDate } from "~/lib/press";
 import { EP_PATH, songs } from "~/lib/songs";
@@ -73,6 +74,8 @@ export function Site() {
             <Socials type="all" />
           </div>
         </Scene>
+
+        <Latest />
 
         <Scene
           id="shows"
@@ -213,6 +216,34 @@ export function Site() {
       <Custard />
       <BottomBar />
     </div>
+  );
+}
+
+/** A short strip, not a scene: it has no place in the bar. */
+function Latest() {
+  return (
+    <section className="tcs-latest" aria-labelledby="latest-title">
+      <h2 id="latest-title">Latest</h2>
+      <Row label="Latest">
+        {latest.map((item) => (
+          <li key={item.href}>
+            <Link
+              className="tcs-stub"
+              href={item.href}
+              scroll={false}
+              data-opens
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img {...item.image} alt="" loading="lazy" />
+              <span>
+                <strong>{item.title}</strong>
+                {item.text}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </Row>
+    </section>
   );
 }
 
