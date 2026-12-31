@@ -173,6 +173,9 @@ test('Latest opens the Custard HQ pop-up, which links out to it', async ({ page 
   const card = page.getByRole('link', { name: /Custard HQ/ });
   await expect(card).not.toBeInViewport();
   await expect(nav(page).getByRole('link', { name: /HQ/ })).toHaveCount(0);
+  await card.scrollIntoViewIfNeeded();
+  // One item fits, so the row offers no arrows.
+  await expect(page.getByRole('button', { name: 'Next: Latest' })).toHaveCount(0);
   await card.click();
   await expect(detail(page)).toHaveAccessibleName('Custard HQ');
   await expect(detail(page).getByRole('link', { name: 'Enter the factory' })).toHaveAttribute(
