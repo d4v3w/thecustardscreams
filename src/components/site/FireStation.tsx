@@ -7,7 +7,7 @@ export function FireStation() {
     <svg
       className="tcs-station"
       viewBox="0 0 64 96"
-      preserveAspectRatio="xMidYMax slice"
+      preserveAspectRatio="xMidYMax meet"
       shapeRendering="crispEdges"
     >
       <path fill="#b00000" d="M8 20h48v76H8z" />
