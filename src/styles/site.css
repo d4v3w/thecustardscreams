@@ -152,7 +152,8 @@
   }
 
   /* Hero content: one to a screen, and wide. */
-  & .tcs-stub {
+  /* Outranks the narrow stub of the past shows. */
+  .tcs & .tcs-stub {
     align-items: center;
     inline-size: min(36rem, 100vw - 2 * var(--edge));
 
