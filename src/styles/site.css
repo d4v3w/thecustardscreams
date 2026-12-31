@@ -1343,6 +1343,8 @@
     }
 
     #about .tcs-rise {
+      /* Text follows straight after, so it travels less than the gap to it */
+      --rise: 1.5rem;
       animation: tcs-rise-in linear both;
       animation-timeline: --scene;
       animation-range: entry 60% entry 95%;
@@ -1405,7 +1407,7 @@
 @keyframes tcs-rise-in {
   from {
     opacity: 0;
-    translate: 0 35svh;
+    translate: 0 var(--rise, 35svh);
   }
 }
 @keyframes tcs-rise-out {
