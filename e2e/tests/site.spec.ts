@@ -67,6 +67,19 @@ test('a shared detail address opens the detail, and closing it stays on the site
   await expectScene(page, 'gallery');
 });
 
+test('the first Escape close puts focus back on the link that opened the view', async ({ page }) => {
+  await page.goto('/#music');
+  const link = page.locator('#music a.tcs-film');
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(detail(page)).toHaveCount(1);
+
+  await page.keyboard.press('Escape');
+  await expect(detail(page)).toHaveCount(0);
+  await expect(page).toHaveURL('/#music');
+  await expect(link).toBeFocused();
+});
+
 for (const [path, id] of [
   ['/about', 'about'],
   ['/gallery', 'gallery'],

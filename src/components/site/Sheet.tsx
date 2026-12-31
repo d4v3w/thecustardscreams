@@ -50,6 +50,7 @@ export function Sheet({ label, scene, look, children }: SheetProps) {
     // Rendered open, so the content is there without script. Make it modal.
     dialog.removeAttribute("open");
     leaving.current = false;
+    const link = document.activeElement;
     dialog.showModal();
     const from = getOpener();
     if (from) {
@@ -58,6 +59,13 @@ export function Sheet({ label, scene, look, children }: SheetProps) {
     return () => {
       leaving.current = true; // closed by the address, not by the visitor
       dialog.close(); // gives focus back to the link
+      // Going back to an address with a # can take it away again, on the first
+      // visit to it. Put it back once the browser has finished.
+      setTimeout(() => {
+        if (link instanceof HTMLAnchorElement && document.activeElement === document.body) {
+          link.focus({ preventScroll: true });
+        }
+      });
     };
   }, [scene]);
 
