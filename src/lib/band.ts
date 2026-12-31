@@ -37,9 +37,9 @@ export const services = [
 ] as const;
 
 export const profiles = [
-  ["Instagram", "https://instagram.thecustardscreams.com/"],
+  ["Instagram", "https://www.instagram.com/thecustardscreams"],
   ["Facebook", "https://www.facebook.com/profile.php?id=61572629866193"],
-  ["TikTok", "https://tiktok.thecustardscreams.com/"],
+  ["TikTok", "https://www.tiktok.com/@the.custard.screams"],
 ] as const;
 
 export const members = [
