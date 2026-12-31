@@ -48,3 +48,6 @@ export const members = [
   ["Neil", "Bass, Backing Vocals"],
   ["Steve", "Guitar"],
 ] as const;
+
+/** The band's 8-bit fire station, a separate app on its own subdomain. */
+export const HQ_URL = "https://hq.thecustardscreams.com";

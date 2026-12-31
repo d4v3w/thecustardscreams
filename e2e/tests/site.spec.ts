@@ -28,7 +28,7 @@ test('the bar goes to every scene without a reload, and a second tap goes back t
   await page.goto('/');
   await page.evaluate(() => document.documentElement.setAttribute('data-same', ''));
 
-  for (const id of ['about', 'shows', 'gallery', 'music', 'home']) {
+  for (const id of ['about', 'shows', 'hq', 'gallery', 'music', 'home']) {
     await nav(page).locator(`a[href="/#${id}"]`).click();
     await expectScene(page, id);
   }
@@ -113,7 +113,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto('/');
     const barTop = (await nav(page).boundingBox())!.y;
-    for (const id of ['home', 'shows', 'music', 'gallery']) {
+    for (const id of ['home', 'shows', 'music', 'gallery', 'hq']) {
       await nav(page).locator(`a[href="/#${id}"]`).click();
       await expectScene(page, id);
       const bottom = () =>
@@ -129,7 +129,7 @@ for (const viewport of [
 test('with reduced motion nothing is pinned and every scene is still there', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const id of ['shows', 'music', 'gallery', 'about']) {
+  for (const id of ['shows', 'music', 'gallery', 'hq', 'about']) {
     await nav(page).locator(`a[href="/#${id}"]`).click();
     await expectScene(page, id);
   }

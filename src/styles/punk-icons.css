@@ -315,3 +315,34 @@
     transition: none !important;
   }
 }
+
+/* HQ Icon - a pixel tower block with a lit door */
+.icon-hq {
+  position: absolute;
+  inset: 4px 7px 2px;
+  border: 3px solid currentColor;
+}
+
+.icon-hq::before {
+  content: '';
+  position: absolute;
+  inset: 3px 3px auto;
+  height: 4px;
+  background: currentColor;
+}
+
+.icon-hq::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  height: 8px;
+  translate: -50% 0;
+  background: currentColor;
+}
+
+.icon-container.active .icon-hq,
+.icon-container:hover .icon-hq {
+  color: #ff0000;
+}

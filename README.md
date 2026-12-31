@@ -23,7 +23,8 @@ pnpm test:e2e
 
 ## Navigation
 
-The site is one page of full-screen scenes: Home, Shows, Music, Gallery and About. Songs, pictures, dates, the video,
+The site is one page of full-screen scenes: Home, Shows, Music, Gallery, HQ and About.
+HQ links to the [custard-hq](https://hq.thecustardscreams.com) app. Songs, pictures, dates, the video,
 the review and the privacy policy open over it, each at its own address. About is always the last scene: add new ones
 before it (`src/lib/scenes.ts`).
 

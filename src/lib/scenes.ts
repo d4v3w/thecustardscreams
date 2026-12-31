@@ -4,6 +4,7 @@ export const scenes = [
   { id: "shows", label: "Shows" },
   { id: "music", label: "Music" },
   { id: "gallery", label: "Gallery" },
+  { id: "hq", label: "HQ" },
   { id: "about", label: "About" },
 ] as const;
 

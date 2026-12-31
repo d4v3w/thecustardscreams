@@ -136,6 +136,11 @@
   }
 }
 
+.tcs-station {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 /* The band photo, cut into one leaning strip per player. */
 .tcs-slats {
   position: absolute;
@@ -678,7 +683,7 @@
   & ul {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     max-inline-size: 44rem;
     margin: 0 auto;
     padding: 0.5rem;
@@ -715,6 +720,9 @@
   }
   & li:nth-child(5) {
     grid-column: 5;
+  }
+  & li:nth-child(6) {
+    grid-column: 6;
   }
 
   & a {

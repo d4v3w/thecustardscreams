@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CookieSettingsLink } from "~/components/cookie/CookieSettingsLink";
 import Socials from "~/components/Socials";
-import { BAND_PHOTO, LOGO, members, profiles, VIDEO } from "~/lib/band";
+import { BAND_PHOTO, HQ_URL, LOGO, members, profiles, VIDEO } from "~/lib/band";
 import { media, newestFirst, pictureOf } from "~/lib/media";
 import { formatDate } from "~/lib/press";
 import { EP_PATH, songs } from "~/lib/songs";
 import { BottomBar } from "./BottomBar";
+import { FireStation } from "./FireStation";
 import { Custard } from "./custard/Custard";
 import { NextGig } from "./NextGig";
 import { Row } from "./Row";
@@ -204,6 +205,18 @@ export function Site() {
                 </li>
               ))}
             </Row>
+          </div>
+        </Scene>
+
+        <Scene id="hq" title="Band HQ" far={<FireStation />}>
+          <p className="tcs-lead tcs-rise" style={order(0)}>
+            Our fire station in 8-bit: five floors, a pole and a lot of custard.
+            Come in and ride it.
+          </p>
+          <div className="tcs-actions tcs-rise" style={order(1)}>
+            <a className="tcs-button" href={HQ_URL}>
+              Enter HQ
+            </a>
           </div>
         </Scene>
 

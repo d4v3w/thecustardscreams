@@ -18,6 +18,7 @@ describe("BottomBar", () => {
       "Shows",
       "Music",
       "Gallery",
+      "HQ",
       "About",
     ]);
     expect(links[0]).toHaveAttribute("aria-current", "true");
