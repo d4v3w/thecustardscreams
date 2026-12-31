@@ -110,6 +110,17 @@ export default function PrivacyPolicyPage() {
 
           <section>
             <h3>
+              Visit Counting
+            </h3>
+            <p>
+              We count visits with Umami. It sets no cookies and does not
+              identify you, so it runs without asking. It records the page, the
+              referring site, your browser, device type and country.
+            </p>
+          </section>
+
+          <section>
+            <h3>
               Third-Party Services
             </h3>
             <p className="mb-2">We use the following third-party services:</p>
@@ -124,8 +135,8 @@ export default function PrivacyPolicyPage() {
             </ul>
             <p className="mt-2">
               These services may collect and process your data according to
-              their own privacy policies. We only enable these services with
-              your explicit consent.
+              their own privacy policies. We only enable Google Analytics and
+              Bandsintown with your explicit consent.
             </p>
           </section>
 

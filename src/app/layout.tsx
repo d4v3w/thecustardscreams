@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Bebas_Neue, Geist } from "next/font/google";
 import type { ReactNode } from "react";
 import { Site } from "~/components/site/Site";
@@ -79,6 +80,13 @@ export default function RootLayout({
           {children}
           <LayoutCookieComponents />
         </CookieConsentProvider>
+        {/* Visit counting with no cookies, so it needs no consent. Only the
+            real domain is counted, not previews or test runs. */}
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id="144c52c9-a024-48f7-aa66-4e8d90192547"
+          data-domains="www.thecustardscreams.com,thecustardscreams.com"
+        />
       </body>
     </html>
   );
