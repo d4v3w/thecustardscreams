@@ -122,7 +122,7 @@ test.describe('drawn by the GPU', () => {
       await expect(page.locator('#home > canvas.tcs-glug')).toHaveCount(1);
       await expect.poll(() => draws(page)).toBeGreaterThan(20);
 
-      for (const id of ['shows', 'music', 'gallery', 'about']) {
+      for (const id of ['shows', 'music', 'gallery', 'hq', 'about']) {
         await scrollTo(page, id, -0.5);
         await expect(page.locator(`#${id} > canvas.tcs-glug`)).toHaveCount(1);
       }
@@ -195,7 +195,7 @@ test.describe('drawn by the GPU', () => {
         .loseContext(),
     );
     await expect(glug(page)).toHaveCount(0);
-    await expect(rubber(page)).toHaveCount(5);
+    await expect(rubber(page)).toHaveCount(6);
   });
 });
 
@@ -208,7 +208,7 @@ test('a software renderer is not asked to draw, whatever the browser says', asyn
     } as typeof get;
   });
   await page.goto('/');
-  await expect(rubber(page)).toHaveCount(5);
+  await expect(rubber(page)).toHaveCount(6);
   await expect(glug(page)).toHaveCount(0);
 });
 
@@ -216,7 +216,7 @@ test('hopeless frames are given up on at once', async ({ page, browserName }) =>
   test.skip(browserName !== 'chromium', 'headless Firefox may have no WebGL 2');
   await allowSoftwareGpu(page, 500);
   await page.goto('/');
-  await expect(rubber(page)).toHaveCount(5);
+  await expect(rubber(page)).toHaveCount(6);
   expect(await draws(page)).toBeLessThan(10);
 });
 
@@ -224,7 +224,7 @@ test('a GPU too slow even with fewer pixels leaves the CSS custard', async ({ pa
   test.skip(browserName !== 'chromium', 'headless Firefox may have no WebGL 2');
   await allowSoftwareGpu(page, 60);
   await page.goto('/');
-  await expect(rubber(page)).toHaveCount(5);
+  await expect(rubber(page)).toHaveCount(6);
   await expect(glug(page)).toHaveCount(0);
 });
 
@@ -234,7 +234,7 @@ test('without WebGL 2 the custard is CSS and SVG, with no sideways scroll at 320
   });
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
-  await expect(rubber(page)).toHaveCount(5);
+  await expect(rubber(page)).toHaveCount(6);
   await expect(glug(page)).toHaveCount(0);
   await scrollTo(page, 'shows', -0.5);
   await expect(page.locator('#shows .rub-lip')).toBeVisible();
@@ -268,6 +268,7 @@ test('About is still the last scene', async ({ page }) => {
     'shows',
     'music',
     'gallery',
+    'hq',
     'about',
   ]);
 });
