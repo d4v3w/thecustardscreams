@@ -137,6 +137,23 @@ test('with reduced motion nothing is pinned and every scene is still there', asy
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.tcs-stage')!).position)).toBe('relative');
 });
 
+test('the About intro stays clear of Band members while scrolling in', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 750 });
+  await page.goto('/');
+  for (const arrived of [0.65, 0.75, 0.85, 0.95]) {
+    const gap = await page.evaluate(async (arrived) => {
+      const about = document.getElementById('about')!;
+      const top = about.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top - (1 - arrived) * innerHeight, behavior: 'instant' });
+      // Two frames, so the scroll-driven animations have caught up
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const box = (selector: string) => about.querySelector(selector)!.getBoundingClientRect();
+      return box('h3').top - box('.tcs-lead').bottom;
+    }, arrived);
+    expect(gap, `${arrived * 100}% of the way in`).toBeGreaterThanOrEqual(0);
+  }
+});
+
 test.describe('without a cookie choice', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
